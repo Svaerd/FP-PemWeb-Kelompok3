@@ -56,10 +56,13 @@ Panduan resmi untuk AI coding agent dan anggota tim dalam mengerjakan **Campus F
 ```
 
 **Wajib pakai ulang helper Tahap 0** (jangan buat wrapper auth/fetch/error baru):
+
 - Backend: `requireUser`, `requireRole` (`src/middlewares/auth.js`), `AppError` (`src/middlewares/errorHandler.js`), `prisma` (`src/lib/prisma.js`).
 - Frontend: `apiFetch` (`src/lib/api.js`), `useAuth` (`src/context/AuthContext.jsx`).
 
 ## 3. Konvensi Penamaan & Kontrak API
+
+https://docs.google.com/document/d/1acTvY0-2iXdXeI961MdLYhJ0d5OcffLlNUmwzIoso_Y/edit?tab=t.sxkiiafkdygu#heading=h.26cy3pc9c8am
 
 - **Konsisten `snake_case`** di seluruh field model Prisma dan payload JSON API (`waktu_dibuat`, `waktu_selesai`, `pelapor_id`, `kategori_id`, `lokasi_id`, `user_id`, `batas_tugas_aktif`, `potensi_duplikat`, `stok_minimum`, `suku_cadang_id`, `status_lama`, `status_baru`, `aktor_id`).
 - **Format Error JSON Standar:**
@@ -71,6 +74,7 @@ Panduan resmi untuk AI coding agent dan anggota tim dalam mengerjakan **Campus F
   ```
 - **Kode Status HTTP:** `200`/`201` sukses, `400` validasi input, `401` header `X-User-Id` kosong/tidak valid, `403` peran/kepemilikan tidak berhak, `404` data tidak ditemukan, `409` pelanggaran state machine / kuota teknisi / stok tidak cukup.
 - **Semua dropdown di frontend** (`User`, `Kategori`, `Lokasi`, `Teknisi`, `SukuCadang`) wajib mengambil data dari endpoint backend, bukan hardcode.
+- **Styling Frontend (Tahap 1 vs Tahap 2):** Selama Tahap 1 gunakan **Tailwind CSS v4 standar saja** (jangan pasang library UI eksternal seperti MUI/Bootstrap/AntD dan hindari inline `style={{}}` atau CSS custom berlebih) agar refactor & polish tampilan terpusat di Tahap 2 tetap bersih.
 
 ### Kontrak Response JSON Utama
 
@@ -90,7 +94,12 @@ Panduan resmi untuk AI coding agent dan anggota tim dalam mengerjakan **Campus F
         "terlambat": true,
         "pelapor": { "id": 1, "nama": "...", "role": "PELAPOR" },
         "kategori": { "id": 1, "nama": "Listrik" },
-        "lokasi": { "id": 1, "gedung": "Gedung A", "lantai": "1", "ruang": "A-101" }
+        "lokasi": {
+          "id": 1,
+          "gedung": "Gedung A",
+          "lantai": "1",
+          "ruang": "A-101"
+        }
       }
     ],
     "meta": { "page": 1, "limit": 10, "total": 25, "total_pages": 3 }
@@ -106,7 +115,9 @@ Panduan resmi untuk AI coding agent dan anggota tim dalam mengerjakan **Campus F
     "terlambat": { "jumlah": 2, "daftar": [] },
     "rata_rata_waktu_selesai_jam": 36.0,
     "persentase_tepat_waktu": 100.0,
-    "stok_menipis": [{ "id": 2, "nama": "Lampu LED 18W", "stok": 2, "stok_minimum": 5 }]
+    "stok_menipis": [
+      { "id": 2, "nama": "Lampu LED 18W", "stok": 2, "stok_minimum": 5 }
+    ]
   }
   ```
 
@@ -147,6 +158,7 @@ Panduan resmi untuk AI coding agent dan anggota tim dalam mengerjakan **Campus F
 ## 5. Aturan Keamanan Database Cloud Bersama
 
 Tim menggunakan **Neon PostgreSQL bersama**:
+
 - **DILARANG** menjalankan `npx prisma migrate reset` atau `npx prisma db push --force-reset` secara sepihak.
 - `backend/.env` wajib memiliki `DATABASE_URL` (pooled) **dan** `DIRECT_URL` (direct/unpooled untuk `prisma migrate`). Jangan pernah commit `.env`.
 - Perubahan skema di `prisma/schema.prisma` hanya dilakukan setelah kesepakatan tim via PR.
