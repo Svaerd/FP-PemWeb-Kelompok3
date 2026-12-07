@@ -1,0 +1,132 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum Role {
+  PELAPOR
+  ADMIN
+  TEKNISI
+}
+
+enum Prioritas {
+  Tinggi
+  Sedang
+  Rendah
+}
+
+enum StatusLaporan {
+  Dilaporkan
+  Ditugaskan
+  Dikerjakan
+  Selesai
+  Ditolak
+  Duplikat
+}
+
+model User {
+  id         Int         @id @default(autoincrement())
+  nama       String
+  email      String      @unique
+  role       Role
+  laporan    Laporan[]
+  teknisi    Teknisi?
+  log_status LogStatus[]
+}
+
+model Kategori {
+  id      Int       @id @default(autoincrement())
+  nama    String    @unique
+  laporan Laporan[]
+}
+
+model Lokasi {
+  id      Int       @id @default(autoincrement())
+  gedung  String
+  lantai  String
+  ruang   String
+  laporan Laporan[]
+
+  @@unique([gedung, lantai, ruang])
+}
+
+model Laporan {
+  id                   Int                  @id @default(autoincrement())
+  judul                String
+  deskripsi            String
+  prioritas            Prioritas
+  status               StatusLaporan        @default(Dilaporkan)
+  potensi_duplikat     Boolean              @default(false)
+  tenggat              DateTime
+  waktu_dibuat         DateTime             @default(now())
+  waktu_selesai        DateTime?
+  pelapor_id           Int
+  kategori_id          Int
+  lokasi_id            Int
+  pelapor              User                 @relation(fields: [pelapor_id], references: [id])
+  kategori             Kategori             @relation(fields: [kategori_id], references: [id])
+  lokasi               Lokasi               @relation(fields: [lokasi_id], references: [id])
+  penugasan            Penugasan[]
+  pemakaian_suku_cadang PemakaianSukuCadang[]
+  log_status           LogStatus[]
+
+  @@index([status])
+  @@index([kategori_id])
+  @@index([lokasi_id])
+}
+
+model Teknisi {
+  id                Int         @id @default(autoincrement())
+  user_id           Int         @unique
+  nama              String
+  keahlian          String
+  batas_tugas_aktif Int         @default(3)
+  user              User        @relation(fields: [user_id], references: [id])
+  penugasan         Penugasan[]
+}
+
+model Penugasan {
+  id            Int      @id @default(autoincrement())
+  laporan_id    Int
+  teknisi_id    Int
+  tanggal_tugas DateTime @default(now())
+  aktif         Boolean  @default(true)
+  laporan       Laporan  @relation(fields: [laporan_id], references: [id], onDelete: Cascade)
+  teknisi       Teknisi  @relation(fields: [teknisi_id], references: [id])
+
+  @@unique([laporan_id, teknisi_id])
+}
+
+model SukuCadang {
+  id                    Int                   @id @default(autoincrement())
+  nama                  String                @unique
+  stok                  Int
+  stok_minimum          Int
+  pemakaian_suku_cadang PemakaianSukuCadang[]
+}
+
+model PemakaianSukuCadang {
+  id             Int        @id @default(autoincrement())
+  laporan_id     Int
+  suku_cadang_id Int
+  jumlah         Int
+  laporan        Laporan    @relation(fields: [laporan_id], references: [id], onDelete: Cascade)
+  suku_cadang    SukuCadang @relation(fields: [suku_cadang_id], references: [id])
+}
+
+model LogStatus {
+  id          Int            @id @default(autoincrement())
+  laporan_id  Int
+  status_lama StatusLaporan?
+  status_baru StatusLaporan
+  aktor_id    Int
+  waktu       DateTime       @default(now())
+  catatan     String?
+  laporan     Laporan        @relation(fields: [laporan_id], references: [id], onDelete: Cascade)
+  aktor       User           @relation(fields: [aktor_id], references: [id])
+}
