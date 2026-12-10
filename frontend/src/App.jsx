@@ -5,6 +5,7 @@ import LokasiPage from './pages/LokasiPage.jsx';
 import TeknisiPage from './pages/TeknisiPage.jsx';
 import SukuCadangPage from './pages/SukuCadangPage.jsx';
 import LaporanListPage from './pages/LaporanListPage.jsx';
+import LaporanFormPage from './pages/LaporanFormPage.jsx';
 
 function Navbar() {
   const { users, activeUser, setActiveUser, loading, error } = useAuth();
@@ -75,9 +76,9 @@ export default function App() {
               <Route path="/" element={<Navigate to="/dashboard" replace />} />
               <Route path="/dashboard" element={<PlaceholderPage title="Dashboard Monitoring" owner="Anggota 4" />} />
               <Route path="/laporan" element={<LaporanListPage />} />
-              <Route path="/laporan/baru" element={<PlaceholderPage title="Buat Laporan Baru" owner="Anggota 2" />} />
+              <Route path="/laporan/baru" element={<LaporanFormPage />} />
               <Route path="/laporan/:id" element={<PlaceholderPage title="Detail Laporan" owner="Anggota 2, 3 & 4" />} />
-              <Route path="/laporan/:id/edit" element={<PlaceholderPage title="Edit Laporan" owner="Anggota 2" />} />
+              <Route path="/laporan/:id/edit" element={<LaporanFormPage />} />
               <Route path="/kategori" element={<KategoriPage />} />
               <Route path="/lokasi" element={<LokasiPage />} />
               <Route path="/teknisi" element={<TeknisiPage />} />
