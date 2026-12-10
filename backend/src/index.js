@@ -3,6 +3,7 @@ import express from 'express';
 import cors from 'cors';
 import prisma from './lib/prisma.js';
 import { errorHandler } from './middlewares/errorHandler.js';
+import dashboardRouter from './routes/dashboard.js';
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -42,6 +43,7 @@ app.get('/api/users', async (_req, res, next) => {
 // Anggota 2: /api/laporan (GET, POST, GET/:id, PUT/:id, DELETE/:id)
 // Anggota 3: /api/laporan/:id/tugaskan, kerjakan, tolak, duplikat
 // Anggota 4: /api/laporan/:id/selesaikan, /api/dashboard/ringkasan
+app.use('/api/dashboard', dashboardRouter);
 
 app.use((_req, res) => {
   res.status(404).json({ message: 'Endpoint tidak ditemukan', errors: {} });
