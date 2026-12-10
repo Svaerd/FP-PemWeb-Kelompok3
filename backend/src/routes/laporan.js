@@ -42,12 +42,21 @@ function parseIdParam(raw) {
 const JUDUL_MAX = 150;
 const DESKRIPSI_MAX = 2000;
 
+/** Nama field yang ditampilkan ke pengguna pada pesan validasi. */
+const LABEL = {
+  judul: 'Judul',
+  deskripsi: 'Deskripsi',
+  prioritas: 'Prioritas',
+  kategori_id: 'Kategori',
+  lokasi_id: 'Lokasi',
+};
+
 function readText(body, field, max, errors) {
   const value = typeof body?.[field] === 'string' ? body[field].trim() : '';
   if (!value) {
-    errors[field] = `${field} wajib diisi`;
+    errors[field] = `${LABEL[field]} wajib diisi`;
   } else if (value.length > max) {
-    errors[field] = `${field} maksimal ${max} karakter`;
+    errors[field] = `${LABEL[field]} maksimal ${max} karakter`;
   }
   return value;
 }
@@ -56,7 +65,7 @@ function readId(body, field, errors) {
   const num = Number(body?.[field]);
   if (body?.[field] === undefined || body[field] === null || body[field] === '' ||
       !Number.isInteger(num) || num <= 0) {
-    errors[field] = `${field} wajib dipilih`;
+    errors[field] = `${LABEL[field]} wajib dipilih`;
     return null;
   }
   return num;
@@ -78,7 +87,7 @@ async function validateLaporanInput(body) {
   };
 
   if (!PRIORITAS.includes(data.prioritas)) {
-    errors.prioritas = `prioritas harus salah satu dari: ${PRIORITAS.join(', ')}`;
+    errors.prioritas = `${LABEL.prioritas} harus salah satu dari: ${PRIORITAS.join(', ')}`;
   }
 
   const [kategori, lokasi] = await Promise.all([
