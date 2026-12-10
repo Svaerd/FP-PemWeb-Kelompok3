@@ -203,4 +203,86 @@ router.post('/', async (req, res, next) => {
   }
 });
 
+/**
+ * Ubah/hapus hanya untuk ADMIN atau PELAPOR pemilik, dan hanya saat status
+ * masih Dilaporkan. Urutan cek: 404 -> 403 -> 409.
+ */
+async function getLaporanEditable(id, user) {
+  const laporan = await prisma.laporan.findUnique({
+    where: { id },
+    select: { id: true, pelapor_id: true, status: true, waktu_dibuat: true },
+  });
+  if (!laporan) {
+    throw new AppError(404, 'Laporan tidak ditemukan');
+  }
+
+  const isAdmin = user.role === 'ADMIN';
+  const isPemilik = user.role === 'PELAPOR' && laporan.pelapor_id === user.id;
+  if (!isAdmin && !isPemilik) {
+    throw new AppError(403, 'Hanya admin atau pelapor pemilik yang boleh mengubah laporan ini');
+  }
+
+  if (laporan.status !== 'Dilaporkan') {
+    throw new AppError(
+      409,
+      `Laporan berstatus ${laporan.status} tidak dapat diubah atau dihapus`
+    );
+  }
+  return laporan;
+}
+
+const BUKAN_DILAPORKAN_LAGI = 'Status laporan sudah berubah, laporan tidak dapat diubah atau dihapus';
+
+// PUT /api/laporan/:id
+router.put('/:id', async (req, res, next) => {
+  try {
+    const id = parseIdParam(req.params.id);
+    const existing = await getLaporanEditable(id, req.user);
+    const input = await validateLaporanInput(req.body);
+
+    await prisma.$transaction(async (tx) => {
+      const serupa = await adaLaporanAktifSerupa(tx, input, id);
+
+      // Filter status di klausa where mencegah edit menimpa laporan yang
+      // baru saja ditugaskan admin di antara pengecekan dan update.
+      const { count } = await tx.laporan.updateMany({
+        where: { id, status: 'Dilaporkan' },
+        data: {
+          ...input,
+          potensi_duplikat: Boolean(serupa),
+          tenggat: hitungTenggat(input.prioritas, existing.waktu_dibuat),
+        },
+      });
+      if (count === 0) {
+        throw new AppError(409, BUKAN_DILAPORKAN_LAGI);
+      }
+    });
+
+    const updated = await prisma.laporan.findUnique({ where: { id }, include: DETAIL_INCLUDE });
+    res.json(withTerlambat(updated));
+  } catch (err) {
+    next(err);
+  }
+});
+
+// DELETE /api/laporan/:id
+router.delete('/:id', async (req, res, next) => {
+  try {
+    const id = parseIdParam(req.params.id);
+    await getLaporanEditable(id, req.user);
+
+    // LogStatus, Penugasan, dan PemakaianSukuCadang ikut terhapus (onDelete: Cascade).
+    const { count } = await prisma.laporan.deleteMany({
+      where: { id, status: 'Dilaporkan' },
+    });
+    if (count === 0) {
+      throw new AppError(409, BUKAN_DILAPORKAN_LAGI);
+    }
+
+    res.json({ message: 'Laporan berhasil dihapus', id });
+  } catch (err) {
+    next(err);
+  }
+});
+
 export default router;
