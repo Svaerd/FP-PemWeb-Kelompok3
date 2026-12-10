@@ -14,6 +14,31 @@ const LIST_INCLUDE = {
   lokasi: true,
 };
 
+/** Relasi lengkap untuk halaman Detail Laporan (sesuai kontrak AGENTS.md). */
+const DETAIL_INCLUDE = {
+  ...LIST_INCLUDE,
+  penugasan: {
+    include: { teknisi: true },
+    orderBy: { tanggal_tugas: 'asc' },
+  },
+  pemakaian_suku_cadang: {
+    include: { suku_cadang: true },
+    orderBy: { id: 'asc' },
+  },
+  log_status: {
+    include: { aktor: { select: { id: true, nama: true, role: true } } },
+    orderBy: [{ waktu: 'asc' }, { id: 'asc' }],
+  },
+};
+
+function parseIdParam(raw) {
+  const id = Number(raw);
+  if (!Number.isInteger(id) || id <= 0) {
+    throw new AppError(400, 'ID laporan tidak valid');
+  }
+  return id;
+}
+
 const JUDUL_MAX = 150;
 const DESKRIPSI_MAX = 2000;
 
@@ -114,6 +139,23 @@ router.get('/', async (req, res, next) => {
         total_pages: Math.max(1, Math.ceil(total / limit)),
       },
     });
+  } catch (err) {
+    next(err);
+  }
+});
+
+// GET /api/laporan/:id
+router.get('/:id', async (req, res, next) => {
+  try {
+    const id = parseIdParam(req.params.id);
+    const laporan = await prisma.laporan.findUnique({
+      where: { id },
+      include: DETAIL_INCLUDE,
+    });
+    if (!laporan) {
+      throw new AppError(404, 'Laporan tidak ditemukan');
+    }
+    res.json(withTerlambat(laporan));
   } catch (err) {
     next(err);
   }
