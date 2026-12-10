@@ -96,10 +96,7 @@ export default function LaporanFormPage() {
         body: payload,
       });
       navigate(`/laporan/${saved.id}`, {
-        state: {
-          flash: isEdit ? 'Laporan berhasil diperbarui.' : 'Laporan berhasil dibuat.',
-          duplikat: saved.potensi_duplikat,
-        },
+        state: { flash: isEdit ? 'Laporan berhasil diperbarui.' : 'Laporan berhasil dibuat.' },
       });
     } catch (err) {
       // Pesan validasi dari backend ditampilkan per field.

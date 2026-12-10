@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { apiFetch } from '../lib/api.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useMasterOptions } from '../hooks/useMasterOptions.js';
@@ -38,6 +38,16 @@ export default function LaporanListPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [reloadKey, setReloadKey] = useState(0);
+
+  // Pesan sukses dari halaman detail (mis. setelah hapus) cukup tampil sekali.
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [flash, setFlash] = useState(location.state?.flash || null);
+  useEffect(() => {
+    if (location.state?.flash) {
+      navigate(`${location.pathname}${location.search}`, { replace: true, state: null });
+    }
+  }, []);
 
   // Debounce kotak pencarian sebelum menulis ke URL.
   useEffect(() => {
@@ -110,6 +120,13 @@ export default function LaporanListPage() {
           + Buat Laporan
         </Link>
       </div>
+
+      {flash && (
+        <div className="flex items-start justify-between gap-3 rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800">
+          <span>{flash}</span>
+          <button type="button" onClick={() => setFlash(null)} className="text-emerald-700 hover:underline">Tutup</button>
+        </div>
+      )}
 
       <section className="space-y-3 rounded-lg border border-slate-200 bg-white p-4">
         <input
