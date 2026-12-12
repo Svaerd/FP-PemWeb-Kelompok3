@@ -13,24 +13,37 @@ export default function SukuCadangPage() {
         {
           key: 'stok',
           label: 'Stok Tersedia',
-          render: (item) => <span className="font-mono">{item.stok}</span>,
+          render: (item) => <span className="font-mono tabular-nums">{item.stok}</span>,
         },
         {
           key: 'stok_minimum',
           label: 'Stok Minimum',
-          render: (item) => <span className="font-mono">{item.stok_minimum}</span>,
+          render: (item) => <span className="font-mono tabular-nums">{item.stok_minimum}</span>,
         },
         {
           key: 'status',
           label: 'Status Stok',
-          render: (item) =>
-            item.stok <= item.stok_minimum ? (
-              <span className="inline-flex items-center rounded-md bg-danger-soft px-2 py-0.5 text-xs font-medium text-danger">
-                Menipis
-              </span>
-            ) : (
-              <span className="text-xs font-medium text-teal-accent">Aman</span>
-            ),
+          render: (item) => {
+            const isLow = item.stok <= item.stok_minimum;
+            const target = Math.max(item.stok_minimum * 2, 1);
+            const pct = Math.min(100, Math.round((item.stok / target) * 100));
+            return (
+              <div className="inline-flex items-center gap-2.5">
+                <div
+                  className={`h-1.5 w-10 overflow-hidden rounded-full ${isLow ? 'bg-danger-soft' : 'bg-subtle'}`}
+                  aria-hidden="true"
+                >
+                  <div
+                    className={`h-full rounded-full ${isLow ? 'bg-danger-solid' : 'bg-success-solid'}`}
+                    style={{ width: `${pct}%` }}
+                  />
+                </div>
+                <span className={`text-xs font-medium ${isLow ? 'text-danger' : 'text-ink-secondary'}`}>
+                  {isLow ? 'Menipis' : 'Aman'}
+                </span>
+              </div>
+            );
+          },
         },
       ]}
       fields={[

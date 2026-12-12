@@ -10,8 +10,16 @@ export default function LokasiPage() {
       columns={[
         { key: 'id', label: 'ID' },
         { key: 'gedung', label: 'Gedung' },
-        { key: 'lantai', label: 'Lantai' },
-        { key: 'ruang', label: 'Ruang' },
+        {
+          key: 'lantai',
+          label: 'Lantai',
+          render: (item) => <span className="font-mono tabular-nums">{item.lantai}</span>,
+        },
+        {
+          key: 'ruang',
+          label: 'Ruang',
+          render: (item) => <span className="font-mono">{item.ruang}</span>,
+        },
       ]}
       fields={[
         { name: 'gedung', label: 'Gedung', placeholder: 'Contoh: Gedung A' },

@@ -18,12 +18,40 @@ export default function TeknisiPage() {
         {
           key: 'beban',
           label: 'Beban Aktif / Kuota',
-          render: (item) => `${item.tugas_aktif ?? 0} / ${item.batas_tugas_aktif}`,
+          render: (item) => {
+            const aktif = item.tugas_aktif ?? 0;
+            const batas = Math.max(item.batas_tugas_aktif ?? 1, 1);
+            const penuh = aktif >= batas;
+            const slots = Math.min(batas, 8);
+            const filledSlots = Math.min(slots, Math.round((aktif / batas) * slots));
+            return (
+              <div className="inline-flex items-center gap-2.5">
+                <div className="flex items-center gap-0.5" aria-hidden="true">
+                  {Array.from({ length: slots }).map((_, i) => (
+                    <span
+                      key={i}
+                      className={`h-2 w-2 rounded-[2px] ${
+                        i < filledSlots ? (penuh ? 'bg-danger-solid' : 'bg-accent') : 'bg-subtle'
+                      }`}
+                    />
+                  ))}
+                </div>
+                <span className="font-mono text-xs tabular-nums text-ink-secondary">
+                  {aktif}/{item.batas_tugas_aktif}
+                </span>
+                {penuh && (
+                  <span className="text-xs font-medium text-danger">Penuh</span>
+                )}
+              </div>
+            );
+          },
         },
         {
           key: 'user',
           label: 'Email Akun',
-          render: (item) => item.user?.email || '-',
+          render: (item) => (
+            <span className="font-mono text-xs text-ink-muted">{item.user?.email || '-'}</span>
+          ),
         },
       ]}
       fields={[
