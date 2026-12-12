@@ -3,6 +3,7 @@ import express from 'express';
 import cors from 'cors';
 import prisma from './lib/prisma.js';
 import { errorHandler } from './middlewares/errorHandler.js';
+import penugasanRouter from './routes/penugasan.js';
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -37,10 +38,13 @@ app.get('/api/users', async (_req, res, next) => {
   }
 });
 
+// Anggota 3: alur penugasan, state machine & audit log
+// (POST /api/laporan/:id/tugaskan, kerjakan, tolak, duplikat)
+app.use('/api/laporan', penugasanRouter);
+
 // TODO Tahap 1:
 // Anggota 1: /api/kategori, /api/lokasi, /api/teknisi, /api/suku-cadang
 // Anggota 2: /api/laporan (GET, POST, GET/:id, PUT/:id, DELETE/:id)
-// Anggota 3: /api/laporan/:id/tugaskan, kerjakan, tolak, duplikat
 // Anggota 4: /api/laporan/:id/selesaikan, /api/dashboard/ringkasan
 
 app.use((_req, res) => {
