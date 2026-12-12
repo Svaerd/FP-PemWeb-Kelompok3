@@ -5,6 +5,7 @@ import prisma from './lib/prisma.js';
 import { errorHandler } from './middlewares/errorHandler.js';
 import laporanRouter from './routes/laporan.js';
 import masterDataRouter from './routes/masterData.js';
+import penugasanRouter from './routes/penugasan.js';
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -39,11 +40,17 @@ app.get('/api/users', async (_req, res, next) => {
   }
 });
 
-app.use('/api/laporan', laporanRouter);
+// Anggota 1: CRUD master data (kategori, lokasi, teknisi, suku-cadang)
 app.use('/api', masterDataRouter);
 
+// Anggota 2: CRUD & filter laporan
+app.use('/api/laporan', laporanRouter);
+
+// Anggota 3: alur penugasan, state machine & audit log
+// (POST /api/laporan/:id/tugaskan, kerjakan, tolak, duplikat)
+app.use('/api/laporan', penugasanRouter);
+
 // TODO Tahap 1:
-// Anggota 3: /api/laporan/:id/tugaskan, kerjakan, tolak, duplikat
 // Anggota 4: /api/laporan/:id/selesaikan, /api/dashboard/ringkasan
 
 app.use((_req, res) => {
