@@ -25,13 +25,11 @@ export default function SukuCadangPage() {
           label: 'Status Stok',
           render: (item) =>
             item.stok <= item.stok_minimum ? (
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-rose-200 bg-rose-50 px-2.5 py-0.5 text-xs font-medium text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/15 dark:text-rose-400">
-                <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-rose-500" />
+              <span className="inline-flex items-center rounded-md bg-danger-soft px-2 py-0.5 text-xs font-medium text-danger">
                 Menipis
               </span>
             ) : (
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-xs font-medium text-emerald-700 dark:border-emerald-500/25 dark:bg-emerald-500/10 dark:text-emerald-400">
-                <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+              <span className="inline-flex items-center rounded-md bg-success-soft px-2 py-0.5 text-xs font-medium text-success">
                 Aman
               </span>
             ),

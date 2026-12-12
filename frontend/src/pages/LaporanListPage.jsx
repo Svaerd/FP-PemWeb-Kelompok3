@@ -19,8 +19,7 @@ import {
 
 const LIMIT_OPTIONS = [10, 20, 50];
 
-const selectClass =
-  'rounded-xl border-0 bg-slate-900/[0.03] px-3 py-2 text-sm text-[#0F172A] ring-1 ring-slate-900/[0.08] transition-all focus:outline-none focus:ring-2 focus:ring-[#0165B9] dark:bg-[#0B0D10] dark:text-[#F1F5F9] dark:ring-white/[0.08]';
+const selectClass = 'field-input py-2';
 
 export default function LaporanListPage() {
   const { activeUser } = useAuth();
@@ -100,23 +99,21 @@ export default function LaporanListPage() {
     <div className="animate-fade-up space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-[#0F172A] dark:text-white">
-            Daftar Laporan
-          </h1>
-          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+          <h1 className="text-2xl font-bold tracking-tight text-ink">Daftar Laporan</h1>
+          <p className="mt-1 text-sm text-ink-muted">
             Pantau laporan kerusakan fasilitas kampus beserta status dan tenggat SLA.
           </p>
         </div>
         <Link
           to="/laporan/baru"
-          className="rounded-full bg-[#0165B9] px-5 py-2.5 text-sm font-medium text-white transition-all duration-200 hover:bg-[#0277D4] active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0165B9]"
+          className="rounded-full bg-accent px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-accent-hover"
         >
-          + Buat Laporan
+          Buat laporan baru
         </Link>
       </div>
 
       {flash && (
-        <div className="flex items-start justify-between gap-3 rounded-2xl bg-emerald-500/10 px-4 py-3 text-sm text-emerald-700 ring-1 ring-emerald-500/25 dark:text-emerald-300">
+        <div className="flex items-start justify-between gap-3 rounded-2xl bg-success-soft px-4 py-3 text-sm text-success">
           <span>{flash}</span>
           <button type="button" onClick={() => setFlash(null)} className="font-medium hover:underline">
             Tutup
@@ -200,7 +197,7 @@ export default function LaporanListPage() {
             <button
               type="button"
               onClick={resetFilter}
-              className="text-sm font-medium text-[#0165B9] underline-offset-2 hover:underline dark:text-sky-400"
+              className="text-sm font-medium text-accent-ink underline-offset-2 hover:underline"
             >
               Reset filter
             </button>
@@ -208,7 +205,7 @@ export default function LaporanListPage() {
         </div>
 
         {master.error && (
-          <p className="text-xs text-amber-700 dark:text-amber-400">
+          <p className="text-xs text-warning">
             Filter kategori dan gedung tidak tersedia: {master.error}
           </p>
         )}
@@ -218,14 +215,14 @@ export default function LaporanListPage() {
         {loading ? (
           <div className="space-y-3 p-5">
             {[1, 2, 3, 4].map((n) => (
-              <div key={n} className="h-14 animate-pulse rounded-xl bg-slate-200 dark:bg-[#1C212A]" />
+              <div key={n} className="h-14 animate-pulse rounded-xl bg-subtle" />
             ))}
           </div>
         ) : error ? (
           <div className="space-y-3 p-8 text-center">
-            <p className="text-sm text-rose-600 dark:text-rose-400">{error.message}</p>
+            <p className="text-sm text-danger">{error.message}</p>
             {Object.keys(error.errors || {}).length > 0 && (
-              <ul className="text-xs text-rose-500 dark:text-rose-400">
+              <ul className="text-xs text-danger">
                 {Object.entries(error.errors).map(([field, msg]) => (
                   <li key={field}>{msg}</li>
                 ))}
@@ -234,81 +231,79 @@ export default function LaporanListPage() {
             <button
               type="button"
               onClick={loadLaporan}
-              className="rounded-full bg-slate-900/[0.05] px-4 py-2 text-sm font-medium text-[#0F172A] hover:bg-slate-900/[0.08] dark:bg-white/[0.06] dark:text-white dark:hover:bg-white/[0.1]"
+              className="rounded-full bg-subtle px-4 py-2 text-sm font-medium text-ink transition-colors hover:opacity-85"
             >
               Coba Lagi
             </button>
           </div>
         ) : laporan.length === 0 ? (
           <div className="p-12 text-center">
-            <p className="text-sm text-slate-500 dark:text-slate-400">
+            <p className="text-sm text-ink-muted">
               {adaFilter ? 'Tidak ada laporan yang cocok dengan filter.' : 'Belum ada laporan.'}
             </p>
             {adaFilter ? (
               <button
                 type="button"
                 onClick={resetFilter}
-                className="mt-2 text-sm font-medium text-[#0165B9] hover:underline dark:text-sky-400"
+                className="mt-2 text-sm font-medium text-accent-ink hover:underline"
               >
                 Hapus semua filter
               </button>
             ) : (
               <Link
                 to="/laporan/baru"
-                className="mt-4 inline-block rounded-full bg-[#0165B9] px-5 py-2 text-sm font-medium text-white hover:bg-[#0277D4]"
+                className="mt-4 inline-block rounded-full bg-accent px-5 py-2 text-sm font-medium text-white hover:bg-accent-hover"
               >
-                Buat Laporan Pertama
+                Buat laporan pertama
               </Link>
             )}
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-slate-900/[0.05] text-sm dark:divide-white/[0.05]">
-              <thead className="bg-slate-900/[0.02] dark:bg-white/[0.02]">
+            <table className="min-w-full divide-y divide-hairline text-sm">
+              <thead className="bg-subtle/50">
                 <tr>
-                  <th className="px-5 py-3.5 text-left text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                  <th className="px-5 py-3.5 text-left text-xs font-medium text-ink-muted">
                     Laporan
                   </th>
-                  <th className="px-5 py-3.5 text-left text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                  <th className="px-5 py-3.5 text-left text-xs font-medium text-ink-muted">
                     Lokasi
                   </th>
-                  <th className="px-5 py-3.5 text-left text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                  <th className="px-5 py-3.5 text-left text-xs font-medium text-ink-muted">
                     Prioritas
                   </th>
-                  <th className="px-5 py-3.5 text-left text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                  <th className="px-5 py-3.5 text-left text-xs font-medium text-ink-muted">
                     Status
                   </th>
-                  <th className="px-5 py-3.5 text-left text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                  <th className="px-5 py-3.5 text-left text-xs font-medium text-ink-muted">
                     Tenggat
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-900/[0.05] dark:divide-white/[0.05]">
+              <tbody className="divide-y divide-hairline">
                 {laporan.map((l) => (
                   <tr
                     key={l.id}
-                    className="transition-colors hover:bg-slate-900/[0.02] dark:hover:bg-white/[0.03]"
+                    className="transition-colors hover:bg-subtle/40"
                   >
                     <td className="px-5 py-4">
                       <Link
                         to={`/laporan/${l.id}`}
-                        className="font-medium text-[#0F172A] transition-colors hover:text-[#0165B9] dark:text-slate-100 dark:hover:text-sky-400"
+                        className="font-medium text-ink transition-colors hover:text-accent-ink"
                       >
-                        <span className="mr-2 rounded-md bg-slate-900/[0.04] px-1.5 py-0.5 font-mono text-xs text-slate-500 dark:bg-white/[0.06] dark:text-slate-400">
+                        <span className="mr-2 rounded bg-subtle px-1.5 py-0.5 font-mono text-xs text-ink-muted">
                           #{l.id}
                         </span>
                         {l.judul}
                       </Link>
-                      <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
+                      <div className="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-ink-muted">
                         <span>{l.kategori?.nama}</span>
-                        <span>·</span>
                         <span>{l.pelapor?.nama}</span>
-                        <span>·</span>
                         <span className="font-mono">{formatTanggal(l.waktu_dibuat)}</span>
                         {l.potensi_duplikat && <DuplikatBadge />}
                       </div>
                     </td>
-                    <td className="px-5 py-4 text-slate-600 dark:text-slate-300">
+                    <td className="px-5 py-4 text-ink-secondary">
                       {formatLokasi(l.lokasi)}
                     </td>
                     <td className="px-5 py-4">
@@ -319,7 +314,7 @@ export default function LaporanListPage() {
                     </td>
                     <td className="px-5 py-4">
                       <div className="flex flex-col items-start gap-1">
-                        <span className="font-mono text-xs text-slate-500 dark:text-slate-400">
+                        <span className="font-mono text-xs text-ink-muted">
                           {formatTanggal(l.tenggat)}
                         </span>
                         {l.terlambat && <TerlambatBadge />}
@@ -335,7 +330,7 @@ export default function LaporanListPage() {
 
       {meta && meta.total > 0 && (
         <nav
-          className="flex flex-wrap items-center justify-between gap-3 text-sm text-[#475569] dark:text-[#94A3B8]"
+          className="flex flex-wrap items-center justify-between gap-3 text-sm text-ink-muted"
           aria-label="Navigasi halaman"
         >
           <span className="font-mono text-xs">
@@ -360,7 +355,7 @@ export default function LaporanListPage() {
               type="button"
               disabled={meta.page <= 1}
               onClick={() => updateFilter('page', meta.page - 1)}
-              className="rounded-lg border border-[#E2E8F0] bg-white px-3 py-2 text-sm text-[#0F172A] hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-[#232933] dark:bg-[#13171D] dark:text-[#F1F5F9] dark:hover:bg-[#1C212A]"
+              className="rounded-xl border border-hairline bg-surface px-3 py-2 text-sm text-ink transition-colors hover:bg-subtle disabled:cursor-not-allowed disabled:opacity-40"
             >
               Sebelumnya
             </button>
@@ -371,7 +366,7 @@ export default function LaporanListPage() {
               type="button"
               disabled={meta.page >= meta.total_pages}
               onClick={() => updateFilter('page', meta.page + 1)}
-              className="rounded-lg border border-[#E2E8F0] bg-white px-3 py-2 text-sm text-[#0F172A] hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-[#232933] dark:bg-[#13171D] dark:text-[#F1F5F9] dark:hover:bg-[#1C212A]"
+              className="rounded-xl border border-hairline bg-surface px-3 py-2 text-sm text-ink transition-colors hover:bg-subtle disabled:cursor-not-allowed disabled:opacity-40"
             >
               Berikutnya
             </button>

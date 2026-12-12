@@ -78,29 +78,18 @@ function Navbar() {
   const { theme, toggleTheme } = useTheme();
 
   return (
-    <header className="sticky top-0 z-30 border-b border-slate-900/[0.06] bg-[#F3F6FA]/85 backdrop-blur-xl dark:border-white/[0.06] dark:bg-[#0B0D10]/85">
+    <header className="sticky top-0 z-30 border-b border-hairline bg-canvas/90 backdrop-blur-xl">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
         <div className="flex flex-wrap items-center gap-6">
-          <Link
-            to="/dashboard"
-            className="group flex items-center gap-2.5 rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0165B9]"
-          >
+          <Link to="/dashboard" className="flex items-center gap-2.5 rounded-xl">
             <svg viewBox="0 0 32 32" className="h-8 w-8 shrink-0" fill="none" aria-hidden="true">
-              <defs>
-                <linearGradient id="myits-emblem" x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stopColor="#0165B9" />
-                  <stop offset="100%" stopColor="#16A394" />
-                </linearGradient>
-              </defs>
-              <circle cx="16" cy="16" r="15" fill="url(#myits-emblem)" />
+              <circle cx="16" cy="16" r="15" style={{ fill: 'var(--accent)' }} />
               <circle cx="16" cy="16" r="7.5" stroke="white" strokeWidth="2.2" strokeOpacity="0.92" />
-              <circle cx="19" cy="13" r="2.2" fill="#38BDF8" />
+              <circle cx="19" cy="13" r="2.2" style={{ fill: 'var(--teal-accent)' }} />
             </svg>
             <div className="flex items-baseline gap-1.5">
-              <span className="text-[15px] font-bold tracking-tight text-[#0F172A] dark:text-white">
-                myITS
-              </span>
-              <span className="text-[15px] font-medium tracking-tight text-slate-500 dark:text-slate-400">
+              <span className="text-[15px] font-bold tracking-tight text-ink">myITS</span>
+              <span className="text-[15px] font-medium tracking-tight text-ink-muted">
                 Facility
               </span>
             </div>
@@ -112,10 +101,10 @@ function Navbar() {
                 key={item.to}
                 to={item.to}
                 className={({ isActive }) =>
-                  `inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-[13px] font-medium transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0165B9] ${
+                  `inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-[13px] font-medium transition-colors ${
                     isActive
-                      ? 'bg-[#0165B9]/10 text-[#0165B9] dark:bg-[#0B3B60]/90 dark:text-sky-300'
-                      : 'text-slate-600 hover:bg-slate-900/[0.04] hover:text-[#0F172A] dark:text-slate-400 dark:hover:bg-white/[0.05] dark:hover:text-slate-100'
+                      ? 'bg-accent-soft text-accent-ink'
+                      : 'text-ink-muted hover:bg-subtle hover:text-ink'
                   }`
                 }
               >
@@ -143,7 +132,7 @@ function Navbar() {
             onClick={toggleTheme}
             aria-label={theme === 'dark' ? 'Aktifkan mode terang' : 'Aktifkan mode gelap'}
             title={theme === 'dark' ? 'Mode Terang' : 'Mode Gelap'}
-            className="inline-flex h-9 w-9 items-center justify-center rounded-xl text-slate-500 transition-colors hover:bg-slate-900/[0.05] hover:text-[#0F172A] focus-visible:outline-2 focus-visible:outline-[#0165B9] dark:text-slate-400 dark:hover:bg-white/[0.06] dark:hover:text-white"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-xl text-ink-muted transition-colors hover:bg-subtle hover:text-ink"
           >
             {theme === 'dark' ? (
               <svg viewBox="0 0 20 20" className="h-4.5 w-4.5" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
@@ -158,21 +147,21 @@ function Navbar() {
           </button>
 
           {loading ? (
-            <span className="rounded-full bg-white px-3.5 py-1.5 text-xs text-slate-400 ring-1 ring-slate-900/[0.06] dark:bg-[#16191F] dark:ring-white/[0.07]">
+            <span className="rounded-full border border-hairline bg-surface px-3.5 py-1.5 text-xs text-ink-muted">
               Memuat akun...
             </span>
           ) : error ? (
-            <span className="rounded-full bg-rose-500/10 px-3.5 py-1.5 text-xs text-rose-600 ring-1 ring-rose-500/25 dark:text-rose-400">
+            <span className="rounded-full bg-danger-soft px-3.5 py-1.5 text-xs text-danger">
               Gagal memuat akun
             </span>
           ) : (
-            <div className="flex items-center gap-2 rounded-full bg-white py-1 pl-1.5 pr-3 ring-1 ring-slate-900/[0.07] dark:bg-[#16191F] dark:ring-white/[0.08]">
-              <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#0165B9] to-[#4F46E5] text-[11px] font-semibold text-white">
+            <div className="flex items-center gap-2 rounded-full border border-hairline bg-surface py-1 pl-1.5 pr-3">
+              <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent text-[11px] font-semibold text-white">
                 {getInitials(activeUser?.nama)}
               </span>
               <select
                 aria-label="Pilih pengguna aktif"
-                className="bg-transparent text-[13px] font-medium text-[#0F172A] focus:outline-none dark:text-slate-100"
+                className="bg-transparent text-[13px] font-medium text-ink focus:outline-none"
                 value={activeUser?.id || ''}
                 onChange={(e) => {
                   const selected = users.find((u) => u.id === Number(e.target.value));
@@ -180,11 +169,7 @@ function Navbar() {
                 }}
               >
                 {users.map((u) => (
-                  <option
-                    key={u.id}
-                    value={u.id}
-                    className="bg-white text-[#0F172A] dark:bg-[#14171D] dark:text-[#F1F5F9]"
-                  >
+                  <option key={u.id} value={u.id} className="bg-surface text-ink">
                     {u.nama} ({u.role})
                   </option>
                 ))}
@@ -202,7 +187,7 @@ export default function App() {
     <ThemeProvider>
       <AuthProvider>
         <BrowserRouter>
-          <div className="flex min-h-screen flex-col bg-[#F3F6FA] text-[#0F172A] dark:bg-[#0B0D10] dark:text-[#F1F5F9]">
+          <div className="flex min-h-screen flex-col bg-canvas text-ink">
             <Navbar />
             <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 lg:px-8">
               <Routes>
@@ -218,7 +203,7 @@ export default function App() {
                 <Route path="/suku-cadang" element={<SukuCadangPage />} />
               </Routes>
             </main>
-            <footer className="border-t border-slate-900/[0.06] py-5 text-center text-xs text-slate-500 dark:border-white/[0.06] dark:text-slate-500">
+            <footer className="border-t border-hairline py-5 text-center text-xs text-ink-muted">
               © 2026 Institut Teknologi Sepuluh Nopember — Campus Facility Care (Kelompok 3)
             </footer>
           </div>

@@ -1,9 +1,108 @@
+/* hallmark: theme: custom (myITS Portal) · idea: "Calm ITS institutional portal built from tonal dark/light surfaces and operational clarity" · vibe: "calm institutional precision" · posture: dark-default/light-toggle · axes: dark/grotesk/chromatic-blue */
+/* critique: removed literal hex utilities, uppercase tracked labels, middle-dot strings, decorative dots, purple-blue gradients, nested cards, and redundant app-launcher tiles */
+
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 
-@theme {
+:root {
+  --canvas: #f3f6fa;
+  --surface: #ffffff;
+  --subtle: #e9eef5;
+  --ink: #0f172a;
+  --ink-secondary: #475569;
+  --ink-muted: #64748b;
+  --hairline: rgba(15, 23, 42, 0.08);
+  --accent: #0165b9;
+  --accent-hover: #015399;
+  --accent-soft: rgba(1, 101, 185, 0.1);
+  --accent-ink: #0165b9;
+  --teal-accent: #0f766e;
+  --teal-soft: rgba(15, 118, 110, 0.1);
+  --danger: #be123c;
+  --danger-soft: rgba(190, 18, 60, 0.1);
+  --warning: #b45309;
+  --warning-soft: rgba(180, 83, 9, 0.1);
+  --success: #047857;
+  --success-soft: rgba(4, 120, 87, 0.1);
+  --info: #4338ca;
+  --info-soft: rgba(67, 56, 202, 0.1);
+  --dup: #7e22ce;
+  --dup-soft: rgba(126, 34, 206, 0.1);
+  --hero-gradient: linear-gradient(135deg, #004680 0%, #0165b9 55%, #129a90 100%);
+  --hero-wave-a: #38bdf8;
+  --hero-wave-b: #2dd4bf;
+  --hero-cta-bg: rgba(14, 19, 25, 0.9);
+  --surface-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 8px 24px -12px rgba(15, 23, 42, 0.08);
+}
+
+.dark {
+  --canvas: #0b0d10;
+  --surface: #14171d;
+  --subtle: #1c2028;
+  --ink: #f1f5f9;
+  --ink-secondary: #cbd5e1;
+  --ink-muted: #94a3b8;
+  --hairline: rgba(255, 255, 255, 0.07);
+  --accent: #0165b9;
+  --accent-hover: #0277d4;
+  --accent-soft: rgba(11, 59, 96, 0.75);
+  --accent-ink: #7dd3fc;
+  --teal-accent: #16a394;
+  --teal-soft: rgba(22, 163, 148, 0.14);
+  --danger: #fb7185;
+  --danger-soft: rgba(244, 63, 94, 0.14);
+  --warning: #fbbf24;
+  --warning-soft: rgba(245, 158, 11, 0.14);
+  --success: #34d399;
+  --success-soft: rgba(16, 185, 129, 0.14);
+  --info: #a5b4fc;
+  --info-soft: rgba(99, 102, 241, 0.15);
+  --dup: #d8b4fe;
+  --dup-soft: rgba(168, 85, 247, 0.15);
+  --hero-gradient: linear-gradient(135deg, #003e73 0%, #0165b9 55%, #0e8880 100%);
+  --hero-wave-a: #38bdf8;
+  --hero-wave-b: #2dd4bf;
+  --hero-cta-bg: rgba(11, 13, 16, 0.88);
+  --surface-shadow: none;
+}
+
+@theme inline {
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-subtle: var(--subtle);
+  --color-ink: var(--ink);
+  --color-ink-secondary: var(--ink-secondary);
+  --color-ink-muted: var(--ink-muted);
+  --color-hairline: var(--hairline);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-ink: var(--accent-ink);
+  --color-teal-accent: var(--teal-accent);
+  --color-teal-soft: var(--teal-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --color-dup: var(--dup);
+  --color-dup-soft: var(--dup-soft);
+}
+
+html,
+body {
+  overflow-x: clip;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  transition: none;
 }
 
 @keyframes fadeUp {
@@ -18,13 +117,45 @@
 }
 
 .animate-fade-up {
-  animation: fadeUp 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: fadeUp 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-up,
+  .animate-pulse {
+    animation: none;
+  }
+  * {
+    transition-duration: 0.01ms !important;
+  }
 }
 
 .surface-card {
-  @apply rounded-2xl bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04),0_8px_24px_-12px_rgba(15,23,42,0.08)] ring-1 ring-slate-900/[0.05] dark:bg-[#14171D] dark:shadow-none dark:ring-1 dark:ring-white/[0.06];
+  background-color: var(--surface);
+  border-radius: 1rem;
+  box-shadow: var(--surface-shadow);
+  border: 1px solid var(--hairline);
+}
+
+.hero-banner {
+  background: var(--hero-gradient);
 }
 
 .field-input {
-  @apply rounded-xl border-0 bg-slate-900/[0.03] px-3.5 py-2.5 text-sm text-[#0F172A] ring-1 ring-slate-900/[0.08] transition-all duration-200 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0165B9] dark:bg-[#0B0D10] dark:text-[#F1F5F9] dark:ring-white/[0.08] dark:placeholder:text-slate-500;
+  border-radius: 0.75rem;
+  border: 1px solid var(--hairline);
+  background-color: var(--canvas);
+  padding: 0.625rem 0.875rem;
+  font-size: 0.875rem;
+  color: var(--ink);
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.field-input::placeholder {
+  color: var(--ink-muted);
+}
+
+.field-input:focus {
+  outline: none;
+  border-color: var(--accent);
 }

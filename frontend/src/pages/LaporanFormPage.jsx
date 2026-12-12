@@ -14,9 +14,7 @@ const EMPTY_FORM = {
 };
 
 const inputClass = (hasError) =>
-  `field-input mt-1.5 w-full ${
-    hasError ? 'ring-rose-500/60 bg-rose-500/5 dark:ring-rose-500/50 dark:bg-rose-500/10' : ''
-  }`;
+  `field-input mt-1.5 w-full ${hasError ? 'border-danger bg-danger-soft' : ''}`;
 
 /** Satu komponen untuk /laporan/baru (buat) dan /laporan/:id/edit (ubah). */
 export default function LaporanFormPage() {
@@ -110,20 +108,17 @@ export default function LaporanFormPage() {
   if (loading) {
     return (
       <div className="mx-auto max-w-2xl space-y-4">
-        <div className="h-8 w-52 animate-pulse rounded-lg bg-slate-200 dark:bg-[#1C212A]" />
-        <div className="h-96 animate-pulse rounded-xl bg-slate-200 dark:bg-[#1C212A]" />
+        <div className="h-8 w-52 animate-pulse rounded-lg bg-subtle" />
+        <div className="h-96 animate-pulse rounded-2xl bg-subtle" />
       </div>
     );
   }
 
   if (loadError) {
     return (
-      <div className="rounded-xl border border-rose-200 bg-rose-50 p-6 text-center dark:border-rose-500/30 dark:bg-rose-500/10">
-        <p className="text-sm text-rose-700 dark:text-rose-300">{loadError}</p>
-        <Link
-          to="/laporan"
-          className="mt-3 inline-block text-sm font-medium text-[#0165B9] hover:underline dark:text-sky-400"
-        >
+      <div className="surface-card p-6 text-center">
+        <p className="text-sm text-danger">{loadError}</p>
+        <Link to="/laporan" className="mt-3 inline-block text-sm font-medium text-accent-ink hover:underline">
           Kembali ke daftar laporan
         </Link>
       </div>
@@ -133,16 +128,13 @@ export default function LaporanFormPage() {
   // Backend tetap menegakkan aturan ini (403/409); pengecekan di sini hanya untuk UX.
   if (isEdit && laporan && !bisaUbahLaporan(laporan, activeUser)) {
     return (
-      <div className="rounded-xl border border-amber-200 bg-amber-50 p-6 text-center dark:border-amber-500/30 dark:bg-amber-500/10">
-        <p className="text-sm text-amber-800 dark:text-amber-300">
+      <div className="surface-card p-6 text-center">
+        <p className="text-sm text-warning">
           {laporan.status !== 'Dilaporkan'
             ? `Laporan berstatus ${laporan.status} tidak dapat diubah.`
             : 'Hanya admin atau pelapor pemilik yang dapat mengubah laporan ini.'}
         </p>
-        <Link
-          to={backTo}
-          className="mt-3 inline-block text-sm font-medium text-[#0165B9] hover:underline dark:text-sky-400"
-        >
+        <Link to={backTo} className="mt-3 inline-block text-sm font-medium text-accent-ink hover:underline">
           Kembali ke detail laporan
         </Link>
       </div>
@@ -152,36 +144,24 @@ export default function LaporanFormPage() {
   return (
     <div className="animate-fade-up mx-auto max-w-2xl space-y-6">
       <div>
-        <Link
-          to={backTo}
-          className="text-sm font-medium text-slate-500 hover:text-[#0165B9] dark:text-slate-400 dark:hover:text-sky-400"
-        >
-          &larr; Kembali
+        <Link to={backTo} className="text-sm font-medium text-ink-muted hover:text-accent-ink">
+          Kembali
         </Link>
-        <h1 className="mt-1.5 text-2xl font-bold tracking-tight text-[#0F172A] dark:text-white">
-          {title}
-        </h1>
-        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+        <h1 className="mt-1.5 text-2xl font-bold tracking-tight text-ink">{title}</h1>
+        <p className="mt-1 text-sm text-ink-muted">
           Tenggat penanganan dihitung otomatis dari prioritas saat laporan dibuat.
         </p>
       </div>
 
-      <form
-        onSubmit={handleSubmit}
-        noValidate
-        className="surface-card space-y-5 p-6 sm:p-7"
-      >
+      <form onSubmit={handleSubmit} noValidate className="surface-card space-y-5 p-6 sm:p-7">
         {submitError && (
-          <div
-            role="alert"
-            className="rounded-xl bg-rose-500/10 px-4 py-3 text-sm text-rose-700 ring-1 ring-rose-500/20 dark:text-rose-300"
-          >
+          <div role="alert" className="rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger">
             {submitError}
           </div>
         )}
 
         {master.error && (
-          <div className="rounded-xl bg-amber-500/10 px-4 py-3 text-sm text-amber-800 ring-1 ring-amber-500/25 dark:text-amber-300">
+          <div className="rounded-xl bg-warning-soft px-4 py-3 text-sm text-warning">
             Pilihan kategori dan lokasi gagal dimuat: {master.error}
           </div>
         )}
@@ -246,52 +226,50 @@ export default function LaporanFormPage() {
         </div>
 
         <fieldset>
-          <legend className="block text-sm font-medium text-[#0F172A] dark:text-slate-100">
-            Prioritas
-          </legend>
+          <legend className="block text-sm font-medium text-ink">Prioritas</legend>
           <div className="mt-1.5 grid gap-2.5 sm:grid-cols-3">
             {PRIORITAS_OPTIONS.map((p) => (
               <label
                 key={p}
-                className={`flex cursor-pointer flex-col rounded-xl px-3.5 py-3 text-sm ring-1 transition-all ${
+                className={`flex cursor-pointer flex-col rounded-xl border px-3.5 py-3 text-sm transition-colors ${
                   form.prioritas === p
-                    ? 'bg-[#0165B9]/10 ring-[#0165B9] dark:bg-[#0B3B60]/50 dark:ring-sky-400/50'
-                    : 'bg-slate-900/[0.02] ring-slate-900/[0.08] hover:bg-slate-900/[0.04] dark:bg-[#0B0D10] dark:ring-white/[0.08] dark:hover:bg-white/[0.04]'
+                    ? 'border-accent bg-accent-soft'
+                    : 'border-hairline bg-canvas hover:bg-subtle'
                 }`}
               >
-                <span className="flex items-center gap-2 font-medium text-[#0F172A] dark:text-slate-100">
+                <span className="flex items-center gap-2 font-medium text-ink">
                   <input
                     type="radio"
                     name="prioritas"
                     value={p}
                     checked={form.prioritas === p}
                     onChange={handleChange}
-                    className="accent-[#0165B9]"
+                    style={{ accentColor: 'var(--accent)' }}
                   />
                   {p}
                 </span>
-                <span className="mt-0.5 font-mono text-xs text-slate-500 dark:text-slate-400">
+                <span className="mt-0.5 font-mono text-xs text-ink-muted">
                   Tenggat {SLA_LABEL[p]}
                 </span>
               </label>
             ))}
           </div>
           {fieldErrors.prioritas && (
-            <p className="mt-1 text-xs text-rose-600 dark:text-rose-400">{fieldErrors.prioritas}</p>
+            <p className="mt-1 text-xs text-danger">{fieldErrors.prioritas}</p>
           )}
         </fieldset>
 
-        <div className="flex justify-end gap-2.5 border-t border-slate-900/[0.06] pt-4 dark:border-white/[0.06]">
+        <div className="flex justify-end gap-2.5 border-t border-hairline pt-4">
           <Link
             to={backTo}
-            className="rounded-full bg-slate-900/[0.05] px-4 py-2 text-sm font-medium text-[#0F172A] transition-colors hover:bg-slate-900/[0.09] dark:bg-white/[0.06] dark:text-slate-200 dark:hover:bg-white/[0.1]"
+            className="rounded-full bg-subtle px-4 py-2 text-sm font-medium text-ink transition-colors hover:opacity-85"
           >
             Batal
           </Link>
           <button
             type="submit"
             disabled={submitting}
-            className="rounded-full bg-[#0165B9] px-5 py-2 text-sm font-medium text-white transition-all hover:bg-[#0277D4] active:scale-[0.98] disabled:opacity-50"
+            className="rounded-full bg-accent px-5 py-2 text-sm font-medium text-white transition-colors hover:bg-accent-hover disabled:opacity-50"
           >
             {submitting ? 'Menyimpan...' : isEdit ? 'Simpan Perubahan' : 'Kirim Laporan'}
           </button>
@@ -304,14 +282,11 @@ export default function LaporanFormPage() {
 function Field({ label, name, error, children }) {
   return (
     <div>
-      <label
-        htmlFor={name}
-        className="block text-sm font-medium text-[#0F172A] dark:text-[#F1F5F9]"
-      >
+      <label htmlFor={name} className="block text-sm font-medium text-ink">
         {label}
       </label>
       {children}
-      {error && <p className="mt-1 text-xs text-rose-600 dark:text-rose-400">{error}</p>}
+      {error && <p className="mt-1 text-xs text-danger">{error}</p>}
     </div>
   );
 }

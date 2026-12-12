@@ -143,24 +143,23 @@ export default function ActionPanel({ laporan, onSuccess, onOpenCompleteModal })
   const adaAksi = canAssign || canReject || canDuplicate || canWork || canComplete;
 
   const tombolDasar =
-    'inline-flex items-center justify-center rounded-full px-4 py-2 text-sm font-medium transition-all duration-200 active:scale-[0.98] ' +
-    'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0165B9] ' +
+    'inline-flex items-center justify-center rounded-full px-4 py-2 text-sm font-medium transition-colors ' +
     'disabled:cursor-not-allowed disabled:opacity-60';
 
   return (
     <section className="surface-card p-6">
-      <h2 className="text-[15px] font-semibold text-[#0F172A] dark:text-white">Aksi</h2>
-      <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+      <h2 className="text-[15px] font-semibold text-ink">Aksi</h2>
+      <p className="mt-1 text-xs text-ink-muted">
         Tindakan menyesuaikan peran aktif dan status laporan.
       </p>
 
       {feedback ? (
         <div
           role="status"
-          className={`mt-4 rounded-xl px-3.5 py-2.5 text-sm ring-1 ${
+          className={`mt-4 rounded-xl px-3.5 py-2.5 text-sm ${
             feedback.type === 'success'
-              ? 'bg-emerald-500/10 text-emerald-700 ring-emerald-500/25 dark:text-emerald-300'
-              : 'bg-rose-500/10 text-rose-700 ring-rose-500/25 dark:text-rose-300'
+              ? 'bg-success-soft text-success'
+              : 'bg-danger-soft text-danger'
           }`}
         >
           {feedback.text}
@@ -168,10 +167,10 @@ export default function ActionPanel({ laporan, onSuccess, onOpenCompleteModal })
       ) : null}
 
       {teknisiBertugas.length > 0 ? (
-        <div className="mt-4 rounded-xl bg-slate-900/[0.03] px-3.5 py-2.5 text-sm text-slate-600 dark:bg-white/[0.04] dark:text-slate-300">
-          <span className="font-medium text-[#0F172A] dark:text-white">Teknisi bertugas:</span>{' '}
+        <p className="mt-4 border-t border-hairline pt-3 text-sm text-ink-secondary">
+          <span className="font-medium text-ink">Teknisi bertugas:</span>{' '}
           {teknisiBertugas.map((p) => p.teknisi.nama).join(', ')}
-        </div>
+        </p>
       ) : null}
 
       <div className="mt-4 flex flex-wrap gap-2">
@@ -179,7 +178,7 @@ export default function ActionPanel({ laporan, onSuccess, onOpenCompleteModal })
           <button
             type="button"
             onClick={() => bukaModal('tugaskan')}
-            className={`${tombolDasar} bg-[#0165B9] text-white hover:bg-[#0277D4]`}
+            className={`${tombolDasar} bg-accent text-white hover:bg-accent-hover`}
           >
             {status === 'Ditugaskan' ? 'Tugaskan Ulang' : 'Tugaskan Teknisi'}
           </button>
@@ -189,7 +188,7 @@ export default function ActionPanel({ laporan, onSuccess, onOpenCompleteModal })
           <button
             type="button"
             onClick={() => bukaModal('kerjakan')}
-            className={`${tombolDasar} bg-amber-600 text-white hover:bg-amber-700`}
+            className={`${tombolDasar} bg-warning-soft text-warning hover:opacity-85`}
           >
             Mulai Kerjakan
           </button>
@@ -199,7 +198,7 @@ export default function ActionPanel({ laporan, onSuccess, onOpenCompleteModal })
           <button
             type="button"
             onClick={() => (typeof onOpenCompleteModal === 'function' ? onOpenCompleteModal() : undefined)}
-            className={`${tombolDasar} bg-[#16A394] text-white hover:bg-[#12897C]`}
+            className={`${tombolDasar} bg-teal-accent text-white hover:opacity-90`}
           >
             Selesaikan Laporan
           </button>
@@ -209,7 +208,7 @@ export default function ActionPanel({ laporan, onSuccess, onOpenCompleteModal })
           <button
             type="button"
             onClick={() => bukaModal('duplikat')}
-            className={`${tombolDasar} bg-purple-500/10 text-purple-700 ring-1 ring-purple-500/25 hover:bg-purple-500/20 dark:text-purple-300`}
+            className={`${tombolDasar} bg-dup-soft text-dup hover:opacity-85`}
           >
             Tandai Duplikat
           </button>
@@ -219,7 +218,7 @@ export default function ActionPanel({ laporan, onSuccess, onOpenCompleteModal })
           <button
             type="button"
             onClick={() => bukaModal('tolak')}
-            className={`${tombolDasar} bg-rose-500/10 text-rose-700 ring-1 ring-rose-500/25 hover:bg-rose-500/20 dark:text-rose-400`}
+            className={`${tombolDasar} bg-danger-soft text-danger hover:opacity-85`}
           >
             Tolak Laporan
           </button>
@@ -227,7 +226,7 @@ export default function ActionPanel({ laporan, onSuccess, onOpenCompleteModal })
       </div>
 
       {!adaAksi ? (
-        <p className="mt-4 rounded-xl bg-slate-900/[0.025] px-3.5 py-4 text-center text-sm text-slate-500 dark:bg-white/[0.03] dark:text-slate-400">
+        <p className="mt-4 border-t border-hairline pt-4 text-sm text-ink-muted">
           {sudahFinal
             ? 'Laporan berstatus final. Tidak ada aksi yang tersedia.'
             : role === 'TEKNISI'
@@ -239,16 +238,14 @@ export default function ActionPanel({ laporan, onSuccess, onOpenCompleteModal })
       {modal ? (
         <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/65 p-4 backdrop-blur-sm">
           <div className="surface-card w-full max-w-md overflow-hidden shadow-2xl">
-            <div className="flex items-start justify-between gap-4 border-b border-slate-900/[0.06] px-6 py-4 dark:border-white/[0.06]">
-              <h3 className="text-base font-semibold text-[#0F172A] dark:text-white">
-                {JUDUL_MODAL[modal]}
-              </h3>
+            <div className="flex items-start justify-between gap-4 border-b border-hairline px-6 py-4">
+              <h3 className="text-base font-semibold text-ink">{JUDUL_MODAL[modal]}</h3>
               <button
                 type="button"
                 onClick={tutupModal}
                 disabled={submitting}
                 aria-label="Tutup"
-                className="rounded-lg p-1 text-slate-400 hover:bg-slate-900/[0.05] hover:text-[#0F172A] disabled:opacity-50 dark:hover:bg-white/[0.06] dark:hover:text-white"
+                className="rounded-lg p-1 text-ink-muted transition-colors hover:bg-subtle hover:text-ink disabled:opacity-50"
               >
                 <svg viewBox="0 0 20 20" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.5">
                   <path d="M5 5l10 10M15 5L5 15" strokeLinecap="round" />
@@ -260,28 +257,25 @@ export default function ActionPanel({ laporan, onSuccess, onOpenCompleteModal })
               <div className="space-y-4 px-6 py-5">
                 {modal === 'tugaskan' ? (
                   <div>
-                    <label
-                      htmlFor="teknisi-select"
-                      className="mb-1.5 block text-sm font-medium text-[#0F172A] dark:text-slate-100"
-                    >
+                    <label htmlFor="teknisi-select" className="mb-1.5 block text-sm font-medium text-ink">
                       Teknisi
                     </label>
 
                     {loadingTeknisi ? (
-                      <div className="h-10 animate-pulse rounded-xl bg-slate-200 dark:bg-[#1C212A]" aria-hidden="true" />
+                      <div className="h-10 animate-pulse rounded-xl bg-subtle" aria-hidden="true" />
                     ) : errorTeknisi ? (
-                      <div className="rounded-xl bg-rose-500/10 px-3.5 py-2.5 text-sm text-rose-700 ring-1 ring-rose-500/20 dark:text-rose-300">
+                      <div className="rounded-xl bg-danger-soft px-3.5 py-2.5 text-sm text-danger">
                         <p>{errorTeknisi}</p>
                         <button
                           type="button"
                           onClick={loadTeknisi}
-                          className="mt-2 rounded-full bg-white px-3 py-1 text-xs font-medium text-rose-700 ring-1 ring-rose-300 dark:bg-[#14171D] dark:text-rose-300 dark:ring-rose-500/30"
+                          className="mt-2 rounded-full bg-surface px-3 py-1 text-xs font-medium text-danger"
                         >
                           Coba Lagi
                         </button>
                       </div>
                     ) : teknisiList && teknisiList.length === 0 ? (
-                      <p className="rounded-xl bg-slate-900/[0.03] px-3.5 py-3 text-sm text-slate-500 dark:bg-white/[0.03] dark:text-slate-400">
+                      <p className="text-sm text-ink-muted">
                         Belum ada data teknisi. Tambahkan melalui halaman Master Data Teknisi.
                       </p>
                     ) : (
@@ -295,9 +289,9 @@ export default function ActionPanel({ laporan, onSuccess, onOpenCompleteModal })
                         {(teknisiList || []).map((t) => (
                           <option key={t.id} value={t.id}>
                             {t.nama}
-                            {t.keahlian ? ` — ${t.keahlian}` : ''}
+                            {t.keahlian ? ` (${t.keahlian})` : ''}
                             {typeof t.batas_tugas_aktif === 'number'
-                              ? ` (${t.tugas_aktif ?? 0}/${t.batas_tugas_aktif} tugas)`
+                              ? ` — ${t.tugas_aktif ?? 0}/${t.batas_tugas_aktif} tugas`
                               : ''}
                           </option>
                         ))}
@@ -307,11 +301,8 @@ export default function ActionPanel({ laporan, onSuccess, onOpenCompleteModal })
                 ) : null}
 
                 <div>
-                  <label
-                    htmlFor="catatan-input"
-                    className="mb-1.5 block text-sm font-medium text-[#0F172A] dark:text-slate-100"
-                  >
-                    Catatan <span className="font-normal text-slate-400">(opsional)</span>
+                  <label htmlFor="catatan-input" className="mb-1.5 block text-sm font-medium text-ink">
+                    Catatan <span className="font-normal text-ink-muted">(opsional)</span>
                   </label>
                   <textarea
                     id="catatan-input"
@@ -322,34 +313,31 @@ export default function ActionPanel({ laporan, onSuccess, onOpenCompleteModal })
                     placeholder="Tambahkan keterangan untuk audit log..."
                     className="field-input w-full resize-none"
                   />
-                  <p className="mt-1 text-right font-mono text-xs text-slate-400">
+                  <p className="mt-1 text-right font-mono text-xs text-ink-muted">
                     {catatan.length}/500
                   </p>
                 </div>
 
                 {actionError ? (
-                  <div
-                    role="alert"
-                    className="rounded-xl bg-rose-500/10 px-3.5 py-2.5 text-sm text-rose-700 ring-1 ring-rose-500/20 dark:text-rose-300"
-                  >
+                  <div role="alert" className="rounded-xl bg-danger-soft px-3.5 py-2.5 text-sm text-danger">
                     {actionError}
                   </div>
                 ) : null}
               </div>
 
-              <div className="flex justify-end gap-2 border-t border-slate-900/[0.06] px-6 py-4 dark:border-white/[0.06]">
+              <div className="flex justify-end gap-2 border-t border-hairline px-6 py-4">
                 <button
                   type="button"
                   onClick={tutupModal}
                   disabled={submitting}
-                  className={`${tombolDasar} bg-slate-900/[0.05] text-[#0F172A] hover:bg-slate-900/[0.09] dark:bg-white/[0.06] dark:text-slate-200 dark:hover:bg-white/[0.1]`}
+                  className={`${tombolDasar} bg-subtle text-ink hover:opacity-85`}
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
                   disabled={submitting || (modal === 'tugaskan' && (!selectedTeknisi || loadingTeknisi || !!errorTeknisi))}
-                  className={`${tombolDasar} bg-[#0165B9] text-white hover:bg-[#0277D4]`}
+                  className={`${tombolDasar} bg-accent text-white hover:bg-accent-hover`}
                 >
                   {submitting ? 'Memproses...' : TOMBOL_MODAL[modal]}
                 </button>
