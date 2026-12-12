@@ -105,18 +105,21 @@ export default function CompleteReportModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs"
       role="dialog"
       aria-modal="true"
       aria-labelledby="complete-modal-title"
     >
-      <div className="w-full max-w-lg rounded-lg border border-slate-200 bg-white p-6 shadow-lg">
+      <div className="w-full max-w-lg rounded-xl border border-[#E2E8F0] bg-white p-6 shadow-xl dark:border-[#232933] dark:bg-[#13171D]">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <h2 id="complete-modal-title" className="text-lg font-semibold text-slate-900">
-              Selesaikan Laporan #{laporanId}
+            <h2
+              id="complete-modal-title"
+              className="text-lg font-semibold text-[#0F172A] dark:text-[#F1F5F9]"
+            >
+              Selesaikan Laporan <span className="font-mono">#{laporanId}</span>
             </h2>
-            <p className="mt-1 text-xs text-slate-500">
+            <p className="mt-1 text-xs text-[#64748B] dark:text-[#94A3B8]">
               Catat suku cadang yang terpakai (kosongkan jika tanpa material).
             </p>
           </div>
@@ -124,20 +127,20 @@ export default function CompleteReportModal({
             type="button"
             onClick={onClose}
             disabled={submitting}
-            className="rounded px-2 py-1 text-sm text-slate-500 hover:bg-slate-100 hover:text-slate-700"
+            className="rounded-lg px-2.5 py-1 text-sm text-[#64748B] hover:bg-slate-100 hover:text-[#0F172A] dark:text-[#94A3B8] dark:hover:bg-[#1C212A] dark:hover:text-[#F1F5F9]"
           >
             Tutup
           </button>
         </div>
 
         {masterError && (
-          <div className="mt-4 rounded-md border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700">
+          <div className="mt-4 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300">
             {masterError}
           </div>
         )}
 
         {submitError && (
-          <div className="mt-4 rounded-md border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700">
+          <div className="mt-4 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300">
             {submitError}
           </div>
         )}
@@ -145,23 +148,25 @@ export default function CompleteReportModal({
         <form onSubmit={handleSubmit} className="mt-4 space-y-4">
           <div>
             <div className="flex items-center justify-between">
-              <span className="text-sm font-medium text-slate-700">
+              <span className="text-sm font-medium text-[#0F172A] dark:text-[#F1F5F9]">
                 Pemakaian Suku Cadang
               </span>
               <button
                 type="button"
                 onClick={handleAddRow}
                 disabled={loadingMaster || submitting || sukuCadangList.length === 0}
-                className="rounded-md border border-slate-300 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+                className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-1 text-xs font-medium text-[#0F172A] hover:bg-slate-100 disabled:opacity-50 dark:border-[#232933] dark:bg-[#1C212A] dark:text-[#F1F5F9] dark:hover:bg-[#232933]"
               >
                 + Tambah Suku Cadang
               </button>
             </div>
 
             {loadingMaster ? (
-              <p className="mt-2 text-xs text-slate-500">Memuat daftar suku cadang...</p>
+              <p className="mt-2 text-xs text-[#64748B] dark:text-[#94A3B8]">
+                Memuat daftar suku cadang...
+              </p>
             ) : rows.length === 0 ? (
-              <p className="mt-2 rounded-md border border-dashed border-slate-200 p-3 text-center text-xs text-slate-500">
+              <p className="mt-2 rounded-lg border border-dashed border-[#E2E8F0] p-3 text-center text-xs text-[#64748B] dark:border-[#232933] dark:text-[#94A3B8]">
                 Belum ada suku cadang ditambahkan (laporan akan diselesaikan tanpa pemakaian stok).
               </p>
             ) : (
@@ -175,7 +180,7 @@ export default function CompleteReportModal({
                         handleChangeRow(index, 'suku_cadang_id', e.target.value)
                       }
                       disabled={submitting}
-                      className="flex-1 rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-sm"
+                      className="flex-1 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-2 text-sm text-[#0F172A] focus:border-[#0165B9] focus:outline-none dark:border-[#232933] dark:bg-[#090B0E] dark:text-[#F1F5F9]"
                     >
                       <option value="">-- Pilih Suku Cadang --</option>
                       {sukuCadangList.map((sc) => (
@@ -192,14 +197,14 @@ export default function CompleteReportModal({
                       value={row.jumlah}
                       onChange={(e) => handleChangeRow(index, 'jumlah', e.target.value)}
                       disabled={submitting}
-                      className="w-20 rounded-md border border-slate-300 px-2.5 py-1.5 text-sm"
+                      className="w-20 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-2.5 py-2 font-mono text-sm text-[#0F172A] focus:border-[#0165B9] focus:outline-none dark:border-[#232933] dark:bg-[#090B0E] dark:text-[#F1F5F9]"
                     />
 
                     <button
                       type="button"
                       onClick={() => handleRemoveRow(index)}
                       disabled={submitting}
-                      className="rounded-md px-2 py-1.5 text-xs font-medium text-rose-600 hover:bg-rose-50"
+                      className="rounded-lg px-2.5 py-2 text-xs font-medium text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-500/10"
                     >
                       Hapus
                     </button>
@@ -212,7 +217,7 @@ export default function CompleteReportModal({
           <div>
             <label
               htmlFor="complete-catatan"
-              className="block text-sm font-medium text-slate-700"
+              className="block text-sm font-medium text-[#0F172A] dark:text-[#F1F5F9]"
             >
               Catatan Penyelesaian (opsional)
             </label>
@@ -223,23 +228,23 @@ export default function CompleteReportModal({
               onChange={(e) => setCatatan(e.target.value)}
               disabled={submitting}
               placeholder="Contoh: Komponen sudah diganti dan diuji normal"
-              className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
+              className="mt-1.5 w-full rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-sm text-[#0F172A] placeholder:text-[#64748B] focus:border-[#0165B9] focus:outline-none focus:ring-2 focus:ring-[#0165B9]/30 dark:border-[#232933] dark:bg-[#090B0E] dark:text-[#F1F5F9]"
             />
           </div>
 
-          <div className="flex justify-end gap-2 border-t border-slate-100 pt-4">
+          <div className="flex justify-end gap-2 border-t border-[#E2E8F0] pt-4 dark:border-[#232933]">
             <button
               type="button"
               onClick={onClose}
               disabled={submitting}
-              className="rounded-md border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+              className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-2 text-sm font-medium text-[#0F172A] hover:bg-slate-100 dark:border-[#232933] dark:bg-[#1C212A] dark:text-[#F1F5F9] dark:hover:bg-[#232933]"
             >
               Batal
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className="rounded-md bg-emerald-600 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-700 disabled:opacity-50"
+              className="rounded-lg bg-[#16A394] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#12897C] disabled:opacity-50"
             >
               {submitting ? 'Menyimpan...' : 'Selesaikan Laporan'}
             </button>

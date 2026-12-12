@@ -122,24 +122,28 @@ export default function MasterCrudPage({
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-slate-900">{title}</h1>
-        {description && <p className="mt-1 text-sm text-slate-600">{description}</p>}
+        <h1 className="text-2xl font-bold tracking-tight text-[#0F172A] dark:text-[#F1F5F9]">
+          {title}
+        </h1>
+        {description && (
+          <p className="mt-1 text-sm text-[#475569] dark:text-[#94A3B8]">{description}</p>
+        )}
       </div>
 
       {!isAdmin && (
-        <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+        <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300">
           Mode lihat saja. Ubah peran ke <strong>ADMIN</strong> di Navbar untuk menambah, mengubah, atau menghapus data.
         </div>
       )}
 
       {actionMessage && (
-        <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+        <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300">
           {actionMessage}
         </div>
       )}
 
       {submitError && (
-        <div className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
+        <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300">
           {submitError}
         </div>
       )}
@@ -147,9 +151,9 @@ export default function MasterCrudPage({
       {isAdmin && (
         <form
           onSubmit={handleSubmit}
-          className="rounded-lg border border-slate-200 bg-white p-4 shadow-xs"
+          className="rounded-xl border border-[#E2E8F0] bg-white p-5 dark:border-[#232933] dark:bg-[#13171D]"
         >
-          <h2 className="text-base font-semibold text-slate-900">
+          <h2 className="text-base font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
             {editingId ? 'Ubah Data' : 'Tambah Data Baru'}
           </h2>
           <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -157,13 +161,16 @@ export default function MasterCrudPage({
               .filter((f) => !(editingId && f.createOnly))
               .map((f) => (
                 <div key={f.name}>
-                  <label className="block text-sm font-medium text-slate-700" htmlFor={`field-${f.name}`}>
+                  <label
+                    className="block text-sm font-medium text-[#0F172A] dark:text-[#F1F5F9]"
+                    htmlFor={`field-${f.name}`}
+                  >
                     {f.label}
                   </label>
                   {f.type === 'select' ? (
                     <select
                       id={`field-${f.name}`}
-                      className="mt-1 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm"
+                      className="mt-1.5 w-full rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-sm text-[#0F172A] focus:border-[#0165B9] focus:outline-none focus:ring-2 focus:ring-[#0165B9]/30 dark:border-[#232933] dark:bg-[#090B0E] dark:text-[#F1F5F9]"
                       value={formValues[f.name] || ''}
                       onChange={(e) => {
                         const val = e.target.value;
@@ -189,7 +196,7 @@ export default function MasterCrudPage({
                       type={f.type || 'text'}
                       min={f.min}
                       placeholder={f.placeholder}
-                      className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
+                      className="mt-1.5 w-full rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-sm text-[#0F172A] placeholder:text-[#64748B] focus:border-[#0165B9] focus:outline-none focus:ring-2 focus:ring-[#0165B9]/30 dark:border-[#232933] dark:bg-[#090B0E] dark:text-[#F1F5F9]"
                       value={formValues[f.name] ?? ''}
                       onChange={(e) =>
                         setFormValues((prev) => ({ ...prev, [f.name]: e.target.value }))
@@ -197,7 +204,9 @@ export default function MasterCrudPage({
                     />
                   )}
                   {fieldErrors[f.name] && (
-                    <p className="mt-1 text-xs text-rose-600">{fieldErrors[f.name]}</p>
+                    <p className="mt-1 text-xs text-rose-600 dark:text-rose-400">
+                      {fieldErrors[f.name]}
+                    </p>
                   )}
                 </div>
               ))}
@@ -206,7 +215,7 @@ export default function MasterCrudPage({
             <button
               type="submit"
               disabled={submitting}
-              className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800 disabled:opacity-50"
+              className="rounded-lg bg-[#0165B9] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#0277D4] disabled:opacity-50"
             >
               {submitting ? 'Menyimpan...' : editingId ? 'Simpan Perubahan' : 'Tambah'}
             </button>
@@ -214,7 +223,7 @@ export default function MasterCrudPage({
               <button
                 type="button"
                 onClick={resetForm}
-                className="rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-2 text-sm font-medium text-[#0F172A] hover:bg-slate-100 dark:border-[#232933] dark:bg-[#1C212A] dark:text-[#F1F5F9] dark:hover:bg-[#232933]"
               >
                 Batal
               </button>
@@ -223,61 +232,77 @@ export default function MasterCrudPage({
         </form>
       )}
 
-      <div className="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-xs">
+      <div className="overflow-hidden rounded-xl border border-[#E2E8F0] bg-white dark:border-[#232933] dark:bg-[#13171D]">
         {loading ? (
-          <div className="p-8 text-center text-sm text-slate-500">Memuat data...</div>
+          <div className="space-y-3 p-5">
+            {[1, 2, 3].map((n) => (
+              <div key={n} className="h-11 animate-pulse rounded-lg bg-slate-200 dark:bg-[#1C212A]" />
+            ))}
+          </div>
         ) : loadError ? (
           <div className="p-8 text-center">
-            <p className="text-sm text-rose-600">{loadError}</p>
+            <p className="text-sm text-rose-600 dark:text-rose-400">{loadError}</p>
             <button
               type="button"
               onClick={fetchItems}
-              className="mt-3 rounded-md border border-slate-300 px-3 py-1.5 text-sm text-slate-700 hover:bg-slate-50"
+              className="mt-3 rounded-lg border border-[#E2E8F0] px-3.5 py-2 text-sm text-[#0F172A] hover:bg-slate-50 dark:border-[#232933] dark:text-[#F1F5F9] dark:hover:bg-[#1C212A]"
             >
               Coba Lagi
             </button>
           </div>
         ) : items.length === 0 ? (
-          <div className="p-8 text-center text-sm text-slate-500">{emptyMessage}</div>
+          <div className="p-8 text-center text-sm text-[#64748B] dark:text-[#94A3B8]">
+            {emptyMessage}
+          </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-slate-200 text-sm">
-              <thead className="bg-slate-50">
+            <table className="min-w-full divide-y divide-[#E2E8F0] text-sm dark:divide-[#232933]">
+              <thead className="bg-[#F8FAFC] dark:bg-[#1C212A]/60">
                 <tr>
                   {columns.map((col) => (
                     <th
                       key={col.key}
-                      className="px-4 py-3 text-left font-semibold text-slate-700"
+                      className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-[#475569] dark:text-[#94A3B8]"
                     >
                       {col.label}
                     </th>
                   ))}
                   {isAdmin && (
-                    <th className="px-4 py-3 text-right font-semibold text-slate-700">Aksi</th>
+                    <th className="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wider text-[#475569] dark:text-[#94A3B8]">
+                      Aksi
+                    </th>
                   )}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-200">
+              <tbody className="divide-y divide-[#E2E8F0] dark:divide-[#232933]">
                 {items.map((item) => (
-                  <tr key={item.id} className="hover:bg-slate-50">
+                  <tr
+                    key={item.id}
+                    className="transition-colors hover:bg-[#F8FAFC] dark:hover:bg-[#1C212A]"
+                  >
                     {columns.map((col) => (
-                      <td key={col.key} className="px-4 py-3 text-slate-800">
+                      <td
+                        key={col.key}
+                        className={`px-4 py-3.5 text-[#0F172A] dark:text-[#F1F5F9] ${
+                          col.key === 'id' ? 'font-mono text-xs text-[#64748B] dark:text-[#94A3B8]' : ''
+                        }`}
+                      >
                         {col.render ? col.render(item) : item[col.key]}
                       </td>
                     ))}
                     {isAdmin && (
-                      <td className="px-4 py-3 text-right whitespace-nowrap">
+                      <td className="px-4 py-3.5 text-right whitespace-nowrap">
                         <button
                           type="button"
                           onClick={() => startEdit(item)}
-                          className="mr-3 font-medium text-blue-600 hover:text-blue-800"
+                          className="mr-3 font-medium text-[#0165B9] hover:underline dark:text-sky-400"
                         >
                           Edit
                         </button>
                         <button
                           type="button"
                           onClick={() => handleDelete(item)}
-                          className="font-medium text-rose-600 hover:text-rose-800"
+                          className="font-medium text-rose-600 hover:underline dark:text-rose-400"
                         >
                           Hapus
                         </button>
