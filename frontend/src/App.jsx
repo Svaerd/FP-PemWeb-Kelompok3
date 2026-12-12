@@ -4,6 +4,7 @@ import KategoriPage from './pages/KategoriPage.jsx';
 import LokasiPage from './pages/LokasiPage.jsx';
 import TeknisiPage from './pages/TeknisiPage.jsx';
 import SukuCadangPage from './pages/SukuCadangPage.jsx';
+import DashboardPage from './pages/DashboardPage.jsx';
 
 function Navbar() {
   const { users, activeUser, setActiveUser, loading, error } = useAuth();
@@ -71,7 +72,7 @@ export default function App() {
           <Navbar />
           <main className="mx-auto max-w-6xl px-4 py-6">
             <Routes>
-              <Route path="/" element={<Navigate to="/dashboard" replace />} />
+              <Route path="/dashboard" element={<DashboardPage />} />
               <Route path="/dashboard" element={<PlaceholderPage title="Dashboard Monitoring" owner="Anggota 4" />} />
               <Route path="/laporan" element={<PlaceholderPage title="Daftar Laporan" owner="Anggota 2" />} />
               <Route path="/laporan/baru" element={<PlaceholderPage title="Buat Laporan Baru" owner="Anggota 2" />} />
