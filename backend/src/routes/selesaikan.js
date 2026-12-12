@@ -123,35 +123,35 @@ router.post(
           });
         }
 
-        // 4. Update status laporan -> Selesai & isi waktu_selesai
-        const updatedLaporan = await tx.laporan.update({
-          where: { id: laporanId },
-          data: {
-            status: 'Selesai',
-            waktu_selesai: new Date(),
-          },
-          include: {
-            pemakaian_suku_cadang: { include: { suku_cadang: true } },
-            log_status: { orderBy: { waktu: 'asc' } },
-          },
-        });
+              // 4. Nonaktifkan penugasan aktif agar kuota teknisi kembali tersedia
+      await tx.penugasan.updateMany({
+        where: { laporan_id: laporanId, aktif: true },
+        data: { aktif: false },
+      });
 
-        // 5. Nonaktifkan penugasan aktif agar kuota teknisi kembali tersedia
-        await tx.penugasan.updateMany({
-          where: { laporan_id: laporanId, aktif: true },
-          data: { aktif: false },
-        });
+      // 5. Catat LogStatus sebelum membaca ulang laporan
+      await tx.logStatus.create({
+        data: {
+          laporan_id: laporanId,
+          status_lama: 'Dikerjakan',
+          status_baru: 'Selesai',
+          aktor_id: req.user.id,
+          catatan,
+        },
+      });
 
-        // 6. Catat LogStatus
-        await tx.logStatus.create({
-          data: {
-            laporan_id: laporanId,
-            status_lama: 'Dikerjakan',
-            status_baru: 'Selesai',
-            aktor_id: req.user.id,
-            catatan,
-          },
-        });
+      // 6. Update status laporan -> Selesai & isi waktu_selesai (sekalian ambil log_status terbaru)
+      const updatedLaporan = await tx.laporan.update({
+        where: { id: laporanId },
+        data: {
+          status: 'Selesai',
+          waktu_selesai: new Date(),
+        },
+        include: {
+          pemakaian_suku_cadang: { include: { suku_cadang: true } },
+          log_status: { orderBy: { waktu: 'asc' } },
+        },
+      });
 
         return updatedLaporan;
       });

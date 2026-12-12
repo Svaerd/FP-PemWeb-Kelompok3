@@ -72,6 +72,7 @@ export default function App() {
           <Navbar />
           <main className="mx-auto max-w-6xl px-4 py-6">
             <Routes>
+              <Route path="/" element={<Navigate to="/dashboard" replace />} />
               <Route path="/dashboard" element={<DashboardPage />} />
               <Route path="/dashboard" element={<PlaceholderPage title="Dashboard Monitoring" owner="Anggota 4" />} />
               <Route path="/laporan" element={<PlaceholderPage title="Daftar Laporan" owner="Anggota 2" />} />
