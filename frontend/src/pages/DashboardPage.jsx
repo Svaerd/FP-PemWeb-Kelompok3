@@ -7,15 +7,15 @@ import { PrioritasBadge, StatusBadge } from '../components/laporan/LaporanBadges
 const ROLE_INFO = {
   PELAPOR: {
     label: 'Pelapor (Mahasiswa atau Staf)',
-    badge: 'bg-accent-soft text-accent-ink',
+    badge: 'border border-hairline text-ink-secondary',
   },
   ADMIN: {
     label: 'Admin Sarana',
-    badge: 'bg-info-soft text-info',
+    badge: 'border border-hairline text-ink-secondary',
   },
   TEKNISI: {
     label: 'Teknisi Lapangan',
-    badge: 'bg-teal-soft text-teal-accent',
+    badge: 'border border-hairline text-ink-secondary',
   },
 };
 
@@ -410,7 +410,7 @@ export default function DashboardPage() {
             )}
             <Link
               to="/suku-cadang"
-              className="mt-4 flex w-full items-center justify-center rounded-xl bg-subtle px-4 py-2.5 text-xs font-medium text-ink transition-colors hover:opacity-85"
+              className="mt-4 flex w-full items-center justify-center rounded-full border border-hairline bg-subtle px-4 py-2.5 text-xs font-medium text-ink transition-colors hover:bg-canvas"
             >
               Kelola suku cadang
             </Link>

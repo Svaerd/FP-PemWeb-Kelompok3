@@ -126,12 +126,6 @@ export default function MasterCrudPage({
         {description && <p className="mt-1 text-sm text-ink-muted">{description}</p>}
       </div>
 
-      {!isAdmin && (
-        <div className="rounded-2xl bg-warning-soft px-4 py-3 text-sm text-warning">
-          Mode lihat saja. Ubah peran ke <strong>ADMIN</strong> di Navbar untuk menambah, mengubah, atau menghapus data.
-        </div>
-      )}
-
       {actionMessage && (
         <div className="rounded-2xl bg-success-soft px-4 py-3 text-sm text-success">
           {actionMessage}
@@ -211,7 +205,7 @@ export default function MasterCrudPage({
               <button
                 type="button"
                 onClick={resetForm}
-                className="rounded-full bg-subtle px-4 py-2 text-sm font-medium text-ink transition-colors hover:opacity-85"
+                className="rounded-full border border-hairline bg-subtle px-4 py-2 text-sm font-medium text-ink transition-colors hover:bg-canvas"
               >
                 Batal
               </button>

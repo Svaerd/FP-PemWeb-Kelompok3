@@ -41,6 +41,8 @@ export default function LaporanListPage() {
     limit: Number(searchParams.get('limit')) || 10,
   };
   const adaFilter = filter.search || filter.status || filter.kategori || filter.prioritas || filter.gedung;
+  const extraFilterCount = [filter.prioritas, filter.kategori, filter.gedung].filter(Boolean).length;
+  const [showMoreFilters, setShowMoreFilters] = useState(extraFilterCount > 0);
 
   const [searchText, setSearchText] = useState(filter.search);
   const [laporan, setLaporan] = useState([]);
@@ -121,17 +123,17 @@ export default function LaporanListPage() {
         </div>
       )}
 
-      <section className="surface-card space-y-3 p-5">
-        <input
-          type="search"
-          value={searchText}
-          onChange={(e) => setSearchText(e.target.value)}
-          placeholder="Cari judul atau deskripsi laporan..."
-          aria-label="Cari laporan"
-          className="field-input w-full"
-        />
+      <section className="surface-card space-y-3 p-4 sm:p-5">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <input
+            type="search"
+            value={searchText}
+            onChange={(e) => setSearchText(e.target.value)}
+            placeholder="Cari judul atau deskripsi laporan..."
+            aria-label="Cari laporan"
+            className="field-input min-w-[220px] flex-1"
+          />
 
-        <div className="flex flex-wrap items-center gap-2">
           <select
             aria-label="Filter status"
             className={selectClass}
@@ -141,44 +143,6 @@ export default function LaporanListPage() {
             <option value="">Semua status</option>
             {STATUS_OPTIONS.map((s) => (
               <option key={s} value={s}>{s}</option>
-            ))}
-          </select>
-
-          <select
-            aria-label="Filter prioritas"
-            className={selectClass}
-            value={filter.prioritas}
-            onChange={(e) => updateFilter('prioritas', e.target.value)}
-          >
-            <option value="">Semua prioritas</option>
-            {PRIORITAS_OPTIONS.map((p) => (
-              <option key={p} value={p}>{p}</option>
-            ))}
-          </select>
-
-          <select
-            aria-label="Filter kategori"
-            className={selectClass}
-            value={filter.kategori}
-            onChange={(e) => updateFilter('kategori', e.target.value)}
-            disabled={master.loading || Boolean(master.error)}
-          >
-            <option value="">Semua kategori</option>
-            {master.kategori.map((k) => (
-              <option key={k.id} value={k.id}>{k.nama}</option>
-            ))}
-          </select>
-
-          <select
-            aria-label="Filter gedung"
-            className={selectClass}
-            value={filter.gedung}
-            onChange={(e) => updateFilter('gedung', e.target.value)}
-            disabled={master.loading || Boolean(master.error)}
-          >
-            <option value="">Semua gedung</option>
-            {master.gedungList.map((g) => (
-              <option key={g} value={g}>{g}</option>
             ))}
           </select>
 
@@ -193,16 +157,71 @@ export default function LaporanListPage() {
             ))}
           </select>
 
+          <button
+            type="button"
+            onClick={() => setShowMoreFilters((prev) => !prev)}
+            aria-expanded={showMoreFilters}
+            className={`rounded-xl border px-3.5 py-2 text-sm font-medium transition-colors ${
+              showMoreFilters || extraFilterCount > 0
+                ? 'border-accent bg-accent-soft text-accent-ink'
+                : 'border-hairline bg-canvas text-ink-secondary hover:bg-subtle'
+            }`}
+          >
+            Filter{extraFilterCount > 0 ? ` (${extraFilterCount})` : ''}
+          </button>
+
           {adaFilter && (
             <button
               type="button"
               onClick={resetFilter}
-              className="text-sm font-medium text-accent-ink underline-offset-2 hover:underline"
+              className="px-2 text-sm font-medium text-accent-ink hover:underline"
             >
-              Reset filter
+              Reset
             </button>
           )}
         </div>
+
+        {(showMoreFilters || extraFilterCount > 0) && (
+          <div className="grid gap-2.5 border-t border-hairline pt-3 sm:grid-cols-3">
+            <select
+              aria-label="Filter prioritas"
+              className={selectClass}
+              value={filter.prioritas}
+              onChange={(e) => updateFilter('prioritas', e.target.value)}
+            >
+              <option value="">Semua prioritas</option>
+              {PRIORITAS_OPTIONS.map((p) => (
+                <option key={p} value={p}>{p}</option>
+              ))}
+            </select>
+
+            <select
+              aria-label="Filter kategori"
+              className={selectClass}
+              value={filter.kategori}
+              onChange={(e) => updateFilter('kategori', e.target.value)}
+              disabled={master.loading || Boolean(master.error)}
+            >
+              <option value="">Semua kategori</option>
+              {master.kategori.map((k) => (
+                <option key={k.id} value={k.id}>{k.nama}</option>
+              ))}
+            </select>
+
+            <select
+              aria-label="Filter gedung"
+              className={selectClass}
+              value={filter.gedung}
+              onChange={(e) => updateFilter('gedung', e.target.value)}
+              disabled={master.loading || Boolean(master.error)}
+            >
+              <option value="">Semua gedung</option>
+              {master.gedungList.map((g) => (
+                <option key={g} value={g}>{g}</option>
+              ))}
+            </select>
+          </div>
+        )}
 
         {master.error && (
           <p className="text-xs text-warning">
@@ -291,7 +310,7 @@ export default function LaporanListPage() {
                         to={`/laporan/${l.id}`}
                         className="font-medium text-ink transition-colors hover:text-accent-ink"
                       >
-                        <span className="mr-2 rounded bg-subtle px-1.5 py-0.5 font-mono text-xs text-ink-muted">
+                        <span className="mr-2 font-mono text-xs text-ink-muted">
                           #{l.id}
                         </span>
                         {l.judul}
@@ -355,7 +374,7 @@ export default function LaporanListPage() {
               type="button"
               disabled={meta.page <= 1}
               onClick={() => updateFilter('page', meta.page - 1)}
-              className="rounded-xl border border-hairline bg-surface px-3 py-2 text-sm text-ink transition-colors hover:bg-subtle disabled:cursor-not-allowed disabled:opacity-40"
+              className="rounded-full border border-hairline bg-surface px-3.5 py-1.5 text-sm text-ink transition-colors hover:bg-subtle disabled:cursor-not-allowed disabled:opacity-40"
             >
               Sebelumnya
             </button>
@@ -366,7 +385,7 @@ export default function LaporanListPage() {
               type="button"
               disabled={meta.page >= meta.total_pages}
               onClick={() => updateFilter('page', meta.page + 1)}
-              className="rounded-xl border border-hairline bg-surface px-3 py-2 text-sm text-ink transition-colors hover:bg-subtle disabled:cursor-not-allowed disabled:opacity-40"
+              className="rounded-full border border-hairline bg-surface px-3.5 py-1.5 text-sm text-ink transition-colors hover:bg-subtle disabled:cursor-not-allowed disabled:opacity-40"
             >
               Berikutnya
             </button>

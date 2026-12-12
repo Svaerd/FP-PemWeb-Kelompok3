@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import { BrowserRouter, Link, Navigate, NavLink, Route, Routes } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext.jsx';
 import { ThemeProvider, useTheme } from './context/ThemeContext.jsx';
@@ -64,6 +65,12 @@ const NAV_ITEMS = [
   },
 ];
 
+const ROLE_LABEL = {
+  PELAPOR: 'Pelapor',
+  ADMIN: 'Admin',
+  TEKNISI: 'Teknisi',
+};
+
 function getInitials(name) {
   if (!name) return 'U';
   return name
@@ -71,6 +78,121 @@ function getInitials(name) {
     .slice(0, 2)
     .map((part) => part[0]?.toUpperCase() || '')
     .join('');
+}
+
+function RoleSwitcher({ users, activeUser, setActiveUser }) {
+  const [open, setOpen] = useState(false);
+  const containerRef = useRef(null);
+
+  useEffect(() => {
+    if (!open) return;
+    function handleOutside(e) {
+      if (containerRef.current && !containerRef.current.contains(e.target)) {
+        setOpen(false);
+      }
+    }
+    function handleEscape(e) {
+      if (e.key === 'Escape') setOpen(false);
+    }
+    document.addEventListener('mousedown', handleOutside);
+    document.addEventListener('keydown', handleEscape);
+    return () => {
+      document.removeEventListener('mousedown', handleOutside);
+      document.removeEventListener('keydown', handleEscape);
+    };
+  }, [open]);
+
+  return (
+    <div ref={containerRef} className="relative">
+      <button
+        type="button"
+        onClick={() => setOpen((prev) => !prev)}
+        aria-expanded={open}
+        aria-haspopup="listbox"
+        aria-label="Pilih pengguna aktif"
+        className="flex items-center gap-2.5 rounded-full border border-hairline bg-surface py-1 pl-1.5 pr-3 text-left transition-colors hover:bg-subtle"
+      >
+        <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent text-[11px] font-semibold text-white">
+          {getInitials(activeUser?.nama)}
+        </span>
+        <span className="hidden leading-tight sm:block">
+          <span className="block text-[13px] font-medium text-ink">
+            {activeUser?.nama || 'Pilih akun'}
+          </span>
+          <span className="block text-[11px] text-ink-muted">
+            {ROLE_LABEL[activeUser?.role] || activeUser?.role}
+          </span>
+        </span>
+        <svg
+          viewBox="0 0 20 20"
+          className={`h-4 w-4 text-ink-muted transition-transform duration-150 ${
+            open ? 'rotate-180' : ''
+          }`}
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          aria-hidden="true"
+        >
+          <path d="M5.5 7.5L10 12l4.5-4.5" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </button>
+
+      {open && (
+        <div
+          role="listbox"
+          aria-label="Daftar akun pengguna"
+          className="surface-card absolute right-0 z-50 mt-2 w-72 p-1.5 shadow-2xl"
+        >
+          {users.map((u) => {
+            const isSelected = u.id === activeUser?.id;
+            return (
+              <button
+                key={u.id}
+                type="button"
+                role="option"
+                aria-selected={isSelected}
+                onClick={() => {
+                  setActiveUser(u);
+                  setOpen(false);
+                }}
+                className={`flex w-full items-center justify-between gap-2.5 rounded-xl px-2.5 py-2 text-left transition-colors ${
+                  isSelected ? 'bg-accent-soft text-accent-ink' : 'text-ink hover:bg-subtle'
+                }`}
+              >
+                <div className="flex min-w-0 items-center gap-2.5">
+                  <span
+                    className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold ${
+                      isSelected ? 'bg-accent text-white' : 'bg-subtle text-ink-secondary'
+                    }`}
+                  >
+                    {getInitials(u.nama)}
+                  </span>
+                  <div className="min-w-0">
+                    <p className="truncate text-[13px] font-medium">{u.nama}</p>
+                    <p className="truncate text-[11px] text-ink-muted">
+                      {ROLE_LABEL[u.role] || u.role}
+                    </p>
+                  </div>
+                </div>
+                {isSelected && (
+                  <svg
+                    viewBox="0 0 20 20"
+                    className="h-4 w-4 shrink-0 text-accent-ink"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    aria-hidden="true"
+                  >
+                    <path d="M4.5 10.5l3.5 3.5 7.5-7.5" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                )}
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
 }
 
 function Navbar() {
@@ -155,26 +277,7 @@ function Navbar() {
               Gagal memuat akun
             </span>
           ) : (
-            <div className="flex items-center gap-2 rounded-full border border-hairline bg-surface py-1 pl-1.5 pr-3">
-              <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-accent text-[11px] font-semibold text-white">
-                {getInitials(activeUser?.nama)}
-              </span>
-              <select
-                aria-label="Pilih pengguna aktif"
-                className="bg-transparent text-[13px] font-medium text-ink focus:outline-none"
-                value={activeUser?.id || ''}
-                onChange={(e) => {
-                  const selected = users.find((u) => u.id === Number(e.target.value));
-                  if (selected) setActiveUser(selected);
-                }}
-              >
-                {users.map((u) => (
-                  <option key={u.id} value={u.id} className="bg-surface text-ink">
-                    {u.nama} ({u.role})
-                  </option>
-                ))}
-              </select>
-            </div>
+            <RoleSwitcher users={users} activeUser={activeUser} setActiveUser={setActiveUser} />
           )}
         </div>
       </div>

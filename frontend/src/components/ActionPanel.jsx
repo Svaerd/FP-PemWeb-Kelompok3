@@ -188,7 +188,7 @@ export default function ActionPanel({ laporan, onSuccess, onOpenCompleteModal })
           <button
             type="button"
             onClick={() => bukaModal('kerjakan')}
-            className={`${tombolDasar} bg-warning-soft text-warning hover:opacity-85`}
+            className={`${tombolDasar} bg-accent text-white hover:bg-accent-hover`}
           >
             Mulai Kerjakan
           </button>
@@ -208,7 +208,7 @@ export default function ActionPanel({ laporan, onSuccess, onOpenCompleteModal })
           <button
             type="button"
             onClick={() => bukaModal('duplikat')}
-            className={`${tombolDasar} bg-dup-soft text-dup hover:opacity-85`}
+            className={`${tombolDasar} border border-hairline bg-subtle text-ink hover:bg-canvas`}
           >
             Tandai Duplikat
           </button>
@@ -218,7 +218,7 @@ export default function ActionPanel({ laporan, onSuccess, onOpenCompleteModal })
           <button
             type="button"
             onClick={() => bukaModal('tolak')}
-            className={`${tombolDasar} bg-danger-soft text-danger hover:opacity-85`}
+            className={`${tombolDasar} border border-hairline text-danger hover:bg-danger-soft`}
           >
             Tolak Laporan
           </button>
@@ -330,7 +330,7 @@ export default function ActionPanel({ laporan, onSuccess, onOpenCompleteModal })
                   type="button"
                   onClick={tutupModal}
                   disabled={submitting}
-                  className={`${tombolDasar} bg-subtle text-ink hover:opacity-85`}
+                  className={`${tombolDasar} border border-hairline bg-subtle text-ink hover:bg-canvas`}
                 >
                   Batal
                 </button>

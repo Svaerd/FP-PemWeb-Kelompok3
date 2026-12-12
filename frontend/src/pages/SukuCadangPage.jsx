@@ -29,9 +29,7 @@ export default function SukuCadangPage() {
                 Menipis
               </span>
             ) : (
-              <span className="inline-flex items-center rounded-md bg-success-soft px-2 py-0.5 text-xs font-medium text-success">
-                Aman
-              </span>
+              <span className="text-xs font-medium text-teal-accent">Aman</span>
             ),
         },
       ]}
