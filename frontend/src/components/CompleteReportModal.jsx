@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { apiFetch } from '../lib/api.js';
+import { IconClose, IconPlus } from './Icons.jsx';
 
 export default function CompleteReportModal({
   isOpen,
@@ -48,6 +49,17 @@ export default function CompleteReportModal({
       cancelled = true;
     };
   }, [isOpen]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    function handleKeyDown(e) {
+      if (e.key === 'Escape' && !submitting) {
+        onClose?.();
+      }
+    }
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, submitting, onClose]);
 
   if (!isOpen) return null;
 
@@ -105,18 +117,21 @@ export default function CompleteReportModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs"
       role="dialog"
       aria-modal="true"
       aria-labelledby="complete-modal-title"
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget && !submitting) onClose?.();
+      }}
     >
-      <div className="surface-card w-full max-w-lg p-6 shadow-2xl">
-        <div className="flex items-start justify-between gap-4">
+      <div className="surface-card w-full max-w-lg overflow-hidden shadow-xl">
+        <div className="flex items-start justify-between gap-4 border-b border-hairline px-5 py-4">
           <div>
-            <h2 id="complete-modal-title" className="text-lg font-semibold text-ink">
+            <h2 id="complete-modal-title" className="text-base font-semibold text-ink">
               Selesaikan Laporan <span className="font-mono">#{laporanId}</span>
             </h2>
-            <p className="mt-1 text-xs text-ink-muted">
+            <p className="mt-0.5 text-xs text-ink-muted">
               Catat suku cadang yang terpakai (kosongkan jika tanpa material).
             </p>
           </div>
@@ -124,117 +139,137 @@ export default function CompleteReportModal({
             type="button"
             onClick={onClose}
             disabled={submitting}
-            className="rounded-lg px-2.5 py-1 text-sm text-ink-muted transition-colors hover:bg-subtle hover:text-ink"
+            aria-label="Tutup dialog"
+            className="rounded-md p-1 text-ink-muted transition-colors hover:bg-subtle hover:text-ink disabled:opacity-50"
           >
-            Tutup
+            <IconClose className="h-4 w-4" />
           </button>
         </div>
 
-        {masterError && (
-          <div className="mt-4 rounded-xl bg-danger-soft px-3.5 py-2.5 text-sm text-danger">
-            {masterError}
-          </div>
-        )}
-
-        {submitError && (
-          <div className="mt-4 rounded-xl bg-danger-soft px-3.5 py-2.5 text-sm text-danger">
-            {submitError}
-          </div>
-        )}
-
-        <form onSubmit={handleSubmit} className="mt-4 space-y-4">
-          <div>
-            <div className="flex items-center justify-between">
-              <span className="text-sm font-medium text-ink">Pemakaian suku cadang</span>
-              <button
-                type="button"
-                onClick={handleAddRow}
-                disabled={loadingMaster || submitting || sukuCadangList.length === 0}
-                className="rounded-full bg-subtle px-3 py-1 text-xs font-medium text-ink transition-colors hover:opacity-85 disabled:opacity-50"
-              >
-                Tambah suku cadang
-              </button>
-            </div>
-
-            {loadingMaster ? (
-              <p className="mt-2 text-xs text-ink-muted">Memuat daftar suku cadang...</p>
-            ) : rows.length === 0 ? (
-              <p className="mt-2 text-xs text-ink-muted">
-                Belum ada suku cadang ditambahkan (laporan diselesaikan tanpa pemakaian stok).
-              </p>
-            ) : (
-              <div className="mt-2 space-y-2">
-                {rows.map((row, index) => (
-                  <div key={index} className="flex items-center gap-2">
-                    <select
-                      aria-label={`Pilih suku cadang baris ${index + 1}`}
-                      value={row.suku_cadang_id}
-                      onChange={(e) =>
-                        handleChangeRow(index, 'suku_cadang_id', e.target.value)
-                      }
-                      disabled={submitting}
-                      className="field-input flex-1"
-                    >
-                      <option value="">-- Pilih Suku Cadang --</option>
-                      {sukuCadangList.map((sc) => (
-                        <option key={sc.id} value={sc.id}>
-                          {sc.nama} (Stok: {sc.stok})
-                        </option>
-                      ))}
-                    </select>
-
-                    <input
-                      type="number"
-                      min="1"
-                      aria-label={`Jumlah baris ${index + 1}`}
-                      value={row.jumlah}
-                      onChange={(e) => handleChangeRow(index, 'jumlah', e.target.value)}
-                      disabled={submitting}
-                      className="field-input w-20 font-mono"
-                    />
-
-                    <button
-                      type="button"
-                      onClick={() => handleRemoveRow(index)}
-                      disabled={submitting}
-                      className="rounded-lg px-2.5 py-2 text-xs font-medium text-danger transition-colors hover:bg-danger-soft"
-                    >
-                      Hapus
-                    </button>
-                  </div>
-                ))}
+        <form onSubmit={handleSubmit}>
+          <div className="space-y-4 px-5 py-4">
+            {masterError && (
+              <div className="rounded-md bg-danger-soft px-3.5 py-2.5 text-sm text-danger">
+                {masterError}
               </div>
             )}
+
+            {submitError && (
+              <div role="alert" className="rounded-md bg-danger-soft px-3.5 py-2.5 text-sm text-danger">
+                {submitError}
+              </div>
+            )}
+
+            <div>
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-sm font-medium text-ink">Pemakaian suku cadang</span>
+                <button
+                  type="button"
+                  onClick={handleAddRow}
+                  disabled={loadingMaster || submitting || sukuCadangList.length === 0}
+                  className="inline-flex items-center gap-1 rounded-md border border-hairline bg-surface px-2.5 py-1 text-xs font-medium text-ink transition-all hover:bg-subtle active:scale-[0.98] disabled:opacity-50"
+                >
+                  <IconPlus className="h-3.5 w-3.5" />
+                  <span>Tambah suku cadang</span>
+                </button>
+              </div>
+
+              {loadingMaster ? (
+                <div className="mt-2 h-10 animate-pulse rounded-md bg-subtle" />
+              ) : rows.length === 0 ? (
+                <p className="mt-2 text-xs text-ink-muted">
+                  Belum ada suku cadang ditambahkan (laporan diselesaikan tanpa pemakaian stok).
+                </p>
+              ) : (
+                <div className="mt-2 space-y-2.5">
+                  {rows.map((row, index) => {
+                    const selectedItem = sukuCadangList.find(
+                      (sc) => String(sc.id) === String(row.suku_cadang_id)
+                    );
+                    const overStock =
+                      selectedItem && Number(row.jumlah) > Number(selectedItem.stok);
+
+                    return (
+                      <div key={index} className="space-y-1">
+                        <div className="flex items-center gap-2">
+                          <select
+                            aria-label={`Pilih suku cadang baris ${index + 1}`}
+                            value={row.suku_cadang_id}
+                            onChange={(e) =>
+                              handleChangeRow(index, 'suku_cadang_id', e.target.value)
+                            }
+                            disabled={submitting}
+                            className="field-input flex-1"
+                          >
+                            <option value="">Pilih suku cadang</option>
+                            {sukuCadangList.map((sc) => (
+                              <option key={sc.id} value={sc.id}>
+                                {sc.nama} (Stok: {sc.stok})
+                              </option>
+                            ))}
+                          </select>
+
+                          <input
+                            type="number"
+                            min="1"
+                            aria-label={`Jumlah baris ${index + 1}`}
+                            value={row.jumlah}
+                            onChange={(e) => handleChangeRow(index, 'jumlah', e.target.value)}
+                            disabled={submitting}
+                            className="field-input w-20 font-mono"
+                          />
+
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveRow(index)}
+                            disabled={submitting}
+                            aria-label={`Hapus baris ${index + 1}`}
+                            className="rounded-md px-2.5 py-2 text-xs font-medium text-danger transition-colors hover:bg-danger-soft"
+                          >
+                            Hapus
+                          </button>
+                        </div>
+                        {overStock && (
+                          <p className="text-xs text-danger">
+                            Jumlah melebihi stok tersedia ({selectedItem.stok}).
+                          </p>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
+            <div>
+              <label htmlFor="complete-catatan" className="block text-sm font-medium text-ink">
+                Catatan penyelesaian <span className="font-normal text-ink-muted">(opsional)</span>
+              </label>
+              <textarea
+                id="complete-catatan"
+                rows={2}
+                value={catatan}
+                onChange={(e) => setCatatan(e.target.value)}
+                disabled={submitting}
+                placeholder="Contoh: Komponen sudah diganti dan diuji normal"
+                className="field-input mt-1.5 w-full"
+              />
+            </div>
           </div>
 
-          <div>
-            <label htmlFor="complete-catatan" className="block text-sm font-medium text-ink">
-              Catatan penyelesaian (opsional)
-            </label>
-            <textarea
-              id="complete-catatan"
-              rows={2}
-              value={catatan}
-              onChange={(e) => setCatatan(e.target.value)}
-              disabled={submitting}
-              placeholder="Contoh: Komponen sudah diganti dan diuji normal"
-              className="field-input mt-1.5 w-full"
-            />
-          </div>
-
-          <div className="flex justify-end gap-2 border-t border-hairline pt-4">
+          <div className="flex justify-end gap-2 border-t border-hairline bg-subtle/40 px-5 py-3.5">
             <button
               type="button"
               onClick={onClose}
               disabled={submitting}
-              className="rounded-full bg-subtle px-4 py-2 text-sm font-medium text-ink transition-colors hover:opacity-85"
+              className="rounded-md border border-hairline bg-surface px-3.5 py-2 text-sm font-medium text-ink transition-colors hover:bg-subtle disabled:opacity-50"
             >
               Batal
             </button>
             <button
               type="submit"
               disabled={submitting}
-              className="rounded-full bg-teal-accent px-5 py-2 text-sm font-medium text-white transition-colors hover:opacity-90 disabled:opacity-50"
+              className="rounded-md bg-success-solid px-4 py-2 text-sm font-medium text-white transition-all hover:opacity-90 active:scale-[0.98] disabled:opacity-50"
             >
               {submitting ? 'Menyimpan...' : 'Selesaikan Laporan'}
             </button>

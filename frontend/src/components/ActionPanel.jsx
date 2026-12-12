@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { apiFetch } from '../lib/api.js';
 import { useAuth } from '../context/AuthContext.jsx';
+import { IconClose } from './Icons.jsx';
 
 const STATUS_FINAL = ['Selesai', 'Ditolak', 'Duplikat'];
 
@@ -39,7 +40,7 @@ export default function ActionPanel({ laporan, onSuccess, onOpenCompleteModal })
   const [errorTeknisi, setErrorTeknisi] = useState(null);
   const [submitting, setSubmitting] = useState(false);
   const [actionError, setActionError] = useState(null);
-  const [feedback, setFeedback] = useState(null); // { type, text }
+  const [feedback, setFeedback] = useState(null);
 
   useEffect(() => {
     setModal(null);
@@ -48,6 +49,18 @@ export default function ActionPanel({ laporan, onSuccess, onOpenCompleteModal })
     setCatatan('');
     setSelectedTeknisi('');
   }, [laporan?.id]);
+
+  useEffect(() => {
+    if (!modal) return;
+    function handleKeyDown(e) {
+      if (e.key === 'Escape' && !submitting) {
+        setModal(null);
+        setActionError(null);
+      }
+    }
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [modal, submitting]);
 
   const loadTeknisi = useCallback(async () => {
     setLoadingTeknisi(true);
@@ -131,7 +144,6 @@ export default function ActionPanel({ laporan, onSuccess, onOpenCompleteModal })
   const role = activeUser?.role;
   const status = laporan?.status;
   const sudahFinal = STATUS_FINAL.includes(status);
-  const teknisiBertugas = penugasanAktif(laporan);
 
   const canAssign = role === 'ADMIN' && (status === 'Dilaporkan' || status === 'Ditugaskan');
   const canReject = role === 'ADMIN' && status === 'Dilaporkan';
@@ -143,12 +155,17 @@ export default function ActionPanel({ laporan, onSuccess, onOpenCompleteModal })
   const adaAksi = canAssign || canReject || canDuplicate || canWork || canComplete;
 
   const tombolDasar =
-    'inline-flex items-center justify-center rounded-full px-4 py-2 text-sm font-medium transition-colors ' +
+    'inline-flex items-center justify-center rounded-md px-3.5 py-2 text-sm font-medium transition-all active:scale-[0.98] ' +
     'disabled:cursor-not-allowed disabled:opacity-60';
 
+  const confirmToneClass =
+    modal === 'tolak'
+      ? 'bg-danger-solid text-white hover:opacity-90'
+      : 'bg-accent text-white hover:bg-accent-hover';
+
   return (
-    <section className="surface-card p-6">
-      <h2 className="text-[15px] font-semibold text-ink">Aksi</h2>
+    <section className="surface-card p-5 sm:p-6">
+      <h2 className="text-base font-semibold text-ink">Aksi</h2>
       <p className="mt-1 text-xs text-ink-muted">
         Tindakan menyesuaikan peran aktif dan status laporan.
       </p>
@@ -156,7 +173,7 @@ export default function ActionPanel({ laporan, onSuccess, onOpenCompleteModal })
       {feedback ? (
         <div
           role="status"
-          className={`mt-4 rounded-xl px-3.5 py-2.5 text-sm ${
+          className={`mt-4 rounded-md px-3.5 py-2.5 text-sm ${
             feedback.type === 'success'
               ? 'bg-success-soft text-success'
               : 'bg-danger-soft text-danger'
@@ -166,66 +183,59 @@ export default function ActionPanel({ laporan, onSuccess, onOpenCompleteModal })
         </div>
       ) : null}
 
-      {teknisiBertugas.length > 0 ? (
-        <p className="mt-4 border-t border-hairline pt-3 text-sm text-ink-secondary">
-          <span className="font-medium text-ink">Teknisi bertugas:</span>{' '}
-          {teknisiBertugas.map((p) => p.teknisi.nama).join(', ')}
-        </p>
-      ) : null}
+      {adaAksi ? (
+        <div className="mt-4 flex flex-col gap-2">
+          {canAssign ? (
+            <button
+              type="button"
+              onClick={() => bukaModal('tugaskan')}
+              className={`${tombolDasar} w-full bg-accent text-white hover:bg-accent-hover`}
+            >
+              {status === 'Ditugaskan' ? 'Tugaskan Ulang' : 'Tugaskan Teknisi'}
+            </button>
+          ) : null}
 
-      <div className="mt-4 flex flex-wrap gap-2">
-        {canAssign ? (
-          <button
-            type="button"
-            onClick={() => bukaModal('tugaskan')}
-            className={`${tombolDasar} bg-accent text-white hover:bg-accent-hover`}
-          >
-            {status === 'Ditugaskan' ? 'Tugaskan Ulang' : 'Tugaskan Teknisi'}
-          </button>
-        ) : null}
+          {canWork ? (
+            <button
+              type="button"
+              onClick={() => bukaModal('kerjakan')}
+              className={`${tombolDasar} w-full bg-accent text-white hover:bg-accent-hover`}
+            >
+              Mulai Kerjakan
+            </button>
+          ) : null}
 
-        {canWork ? (
-          <button
-            type="button"
-            onClick={() => bukaModal('kerjakan')}
-            className={`${tombolDasar} bg-accent text-white hover:bg-accent-hover`}
-          >
-            Mulai Kerjakan
-          </button>
-        ) : null}
+          {canComplete ? (
+            <button
+              type="button"
+              onClick={() => (typeof onOpenCompleteModal === 'function' ? onOpenCompleteModal() : undefined)}
+              className={`${tombolDasar} w-full bg-success-solid text-white hover:opacity-90`}
+            >
+              Selesaikan Laporan
+            </button>
+          ) : null}
 
-        {canComplete ? (
-          <button
-            type="button"
-            onClick={() => (typeof onOpenCompleteModal === 'function' ? onOpenCompleteModal() : undefined)}
-            className={`${tombolDasar} bg-teal-accent text-white hover:opacity-90`}
-          >
-            Selesaikan Laporan
-          </button>
-        ) : null}
+          {canDuplicate ? (
+            <button
+              type="button"
+              onClick={() => bukaModal('duplikat')}
+              className={`${tombolDasar} w-full border border-hairline bg-surface text-ink hover:bg-subtle`}
+            >
+              Tandai Duplikat
+            </button>
+          ) : null}
 
-        {canDuplicate ? (
-          <button
-            type="button"
-            onClick={() => bukaModal('duplikat')}
-            className={`${tombolDasar} border border-hairline bg-subtle text-ink hover:bg-canvas`}
-          >
-            Tandai Duplikat
-          </button>
-        ) : null}
-
-        {canReject ? (
-          <button
-            type="button"
-            onClick={() => bukaModal('tolak')}
-            className={`${tombolDasar} border border-hairline text-danger hover:bg-danger-soft`}
-          >
-            Tolak Laporan
-          </button>
-        ) : null}
-      </div>
-
-      {!adaAksi ? (
+          {canReject ? (
+            <button
+              type="button"
+              onClick={() => bukaModal('tolak')}
+              className={`${tombolDasar} w-full border border-danger/30 text-danger hover:bg-danger-soft`}
+            >
+              Tolak Laporan
+            </button>
+          ) : null}
+        </div>
+      ) : (
         <p className="mt-4 border-t border-hairline pt-4 text-sm text-ink-muted">
           {sudahFinal
             ? 'Laporan berstatus final. Tidak ada aksi yang tersedia.'
@@ -233,28 +243,36 @@ export default function ActionPanel({ laporan, onSuccess, onOpenCompleteModal })
               ? 'Hanya teknisi yang ditugaskan aktif yang dapat mengerjakan atau menyelesaikan laporan ini.'
               : 'Tidak ada aksi yang tersedia untuk peran ini pada status laporan saat ini.'}
         </p>
-      ) : null}
+      )}
 
       {modal ? (
-        <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/65 p-4 backdrop-blur-sm">
-          <div className="surface-card w-full max-w-md overflow-hidden shadow-2xl">
-            <div className="flex items-start justify-between gap-4 border-b border-hairline px-6 py-4">
-              <h3 className="text-base font-semibold text-ink">{JUDUL_MODAL[modal]}</h3>
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="action-modal-title"
+          onMouseDown={(e) => {
+            if (e.target === e.currentTarget) tutupModal();
+          }}
+        >
+          <div className="surface-card w-full max-w-md overflow-hidden shadow-xl">
+            <div className="flex items-start justify-between gap-4 border-b border-hairline px-5 py-4">
+              <h3 id="action-modal-title" className="text-base font-semibold text-ink">
+                {JUDUL_MODAL[modal]}
+              </h3>
               <button
                 type="button"
                 onClick={tutupModal}
                 disabled={submitting}
-                aria-label="Tutup"
-                className="rounded-lg p-1 text-ink-muted transition-colors hover:bg-subtle hover:text-ink disabled:opacity-50"
+                aria-label="Tutup dialog"
+                className="rounded-md p-1 text-ink-muted transition-colors hover:bg-subtle hover:text-ink disabled:opacity-50"
               >
-                <svg viewBox="0 0 20 20" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.5">
-                  <path d="M5 5l10 10M15 5L5 15" strokeLinecap="round" />
-                </svg>
+                <IconClose className="h-4 w-4" />
               </button>
             </div>
 
             <form onSubmit={kirimAksi}>
-              <div className="space-y-4 px-6 py-5">
+              <div className="space-y-4 px-5 py-4">
                 {modal === 'tugaskan' ? (
                   <div>
                     <label htmlFor="teknisi-select" className="mb-1.5 block text-sm font-medium text-ink">
@@ -262,14 +280,14 @@ export default function ActionPanel({ laporan, onSuccess, onOpenCompleteModal })
                     </label>
 
                     {loadingTeknisi ? (
-                      <div className="h-10 animate-pulse rounded-xl bg-subtle" aria-hidden="true" />
+                      <div className="h-10 animate-pulse rounded-md bg-subtle" aria-hidden="true" />
                     ) : errorTeknisi ? (
-                      <div className="rounded-xl bg-danger-soft px-3.5 py-2.5 text-sm text-danger">
+                      <div className="rounded-md bg-danger-soft px-3.5 py-2.5 text-sm text-danger">
                         <p>{errorTeknisi}</p>
                         <button
                           type="button"
                           onClick={loadTeknisi}
-                          className="mt-2 rounded-full bg-surface px-3 py-1 text-xs font-medium text-danger"
+                          className="mt-2 rounded-md border border-hairline bg-surface px-3 py-1 text-xs font-medium text-danger"
                         >
                           Coba Lagi
                         </button>
@@ -285,13 +303,13 @@ export default function ActionPanel({ laporan, onSuccess, onOpenCompleteModal })
                         onChange={(e) => setSelectedTeknisi(e.target.value)}
                         className="field-input w-full"
                       >
-                        <option value="">— Pilih teknisi —</option>
+                        <option value="">Pilih teknisi</option>
                         {(teknisiList || []).map((t) => (
                           <option key={t.id} value={t.id}>
                             {t.nama}
                             {t.keahlian ? ` (${t.keahlian})` : ''}
                             {typeof t.batas_tugas_aktif === 'number'
-                              ? ` — ${t.tugas_aktif ?? 0}/${t.batas_tugas_aktif} tugas`
+                              ? ` - ${t.tugas_aktif ?? 0}/${t.batas_tugas_aktif} tugas`
                               : ''}
                           </option>
                         ))}
@@ -319,25 +337,25 @@ export default function ActionPanel({ laporan, onSuccess, onOpenCompleteModal })
                 </div>
 
                 {actionError ? (
-                  <div role="alert" className="rounded-xl bg-danger-soft px-3.5 py-2.5 text-sm text-danger">
+                  <div role="alert" className="rounded-md bg-danger-soft px-3.5 py-2.5 text-sm text-danger">
                     {actionError}
                   </div>
                 ) : null}
               </div>
 
-              <div className="flex justify-end gap-2 border-t border-hairline px-6 py-4">
+              <div className="flex justify-end gap-2 border-t border-hairline bg-subtle/40 px-5 py-3.5">
                 <button
                   type="button"
                   onClick={tutupModal}
                   disabled={submitting}
-                  className={`${tombolDasar} border border-hairline bg-subtle text-ink hover:bg-canvas`}
+                  className={`${tombolDasar} border border-hairline bg-surface text-ink hover:bg-subtle`}
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
                   disabled={submitting || (modal === 'tugaskan' && (!selectedTeknisi || loadingTeknisi || !!errorTeknisi))}
-                  className={`${tombolDasar} bg-accent text-white hover:bg-accent-hover`}
+                  className={`${tombolDasar} ${confirmToneClass}`}
                 >
                   {submitting ? 'Memproses...' : TOMBOL_MODAL[modal]}
                 </button>

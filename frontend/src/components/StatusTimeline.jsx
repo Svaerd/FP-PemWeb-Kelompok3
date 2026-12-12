@@ -1,3 +1,4 @@
+import { IconArrowRight } from './Icons.jsx';
 import { StatusBadge } from './laporan/LaporanBadges.jsx';
 
 function formatWaktu(value) {
@@ -16,8 +17,8 @@ export default function StatusTimeline({ logs }) {
     : [];
 
   return (
-    <section className="surface-card p-6">
-      <h2 className="text-[15px] font-semibold text-ink">Linimasa status</h2>
+    <section className="surface-card p-5 sm:p-6">
+      <h2 className="text-base font-semibold text-ink">Linimasa Status</h2>
       <p className="mt-1 text-xs text-ink-muted">
         Jejak audit setiap perubahan status laporan.
       </p>
@@ -31,7 +32,7 @@ export default function StatusTimeline({ logs }) {
             return (
               <li key={log.id ?? index} className="relative flex gap-3.5 pb-6 last:pb-0">
                 <div className="flex flex-col items-center">
-                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-subtle font-mono text-[11px] font-medium text-ink-muted">
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border border-hairline bg-subtle font-mono text-[11px] font-medium text-ink-muted">
                     {index + 1}
                   </span>
                   {!isLast && (
@@ -44,16 +45,7 @@ export default function StatusTimeline({ logs }) {
                     {log.status_lama ? (
                       <>
                         <StatusBadge status={log.status_lama} />
-                        <svg
-                          className="h-3.5 w-3.5 text-ink-muted"
-                          viewBox="0 0 20 20"
-                          fill="none"
-                          stroke="currentColor"
-                          strokeWidth="1.5"
-                          aria-hidden="true"
-                        >
-                          <path d="M4 10h12M11 5l5 5-5 5" strokeLinecap="round" strokeLinejoin="round" />
-                        </svg>
+                        <IconArrowRight className="h-3.5 w-3.5 text-ink-muted" />
                         <StatusBadge status={log.status_baru} />
                       </>
                     ) : (
@@ -72,7 +64,7 @@ export default function StatusTimeline({ logs }) {
                       <span>
                         oleh <span className="font-medium text-ink">{log.aktor.nama}</span>
                         {log.aktor.role ? (
-                          <span className="ml-1 font-mono text-[11px]">({log.aktor.role})</span>
+                          <span className="ml-1 font-mono text-xs">({log.aktor.role})</span>
                         ) : null}
                       </span>
                     ) : null}

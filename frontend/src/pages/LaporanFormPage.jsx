@@ -3,7 +3,14 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { apiFetch } from '../lib/api.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useMasterOptions } from '../hooks/useMasterOptions.js';
-import { PRIORITAS_OPTIONS, SLA_LABEL, bisaUbahLaporan, formatLokasi } from '../lib/laporan.js';
+import { IconChevronLeft } from '../components/Icons.jsx';
+import {
+  PRIORITAS_OPTIONS,
+  SLA_LABEL,
+  bisaUbahLaporan,
+  formatLokasi,
+  formatTanggal,
+} from '../lib/laporan.js';
 
 const EMPTY_FORM = {
   judul: '',
@@ -11,6 +18,12 @@ const EMPTY_FORM = {
   prioritas: 'Sedang',
   kategori_id: '',
   lokasi_id: '',
+};
+
+const SLA_HOURS = {
+  Tinggi: 24,
+  Sedang: 72,
+  Rendah: 120,
 };
 
 const inputClass = (hasError) =>
@@ -32,7 +45,6 @@ export default function LaporanFormPage() {
   const [submitError, setSubmitError] = useState(null);
   const [fieldErrors, setFieldErrors] = useState({});
 
-  // Mode edit: ambil data laporan untuk mengisi formulir.
   useEffect(() => {
     if (!isEdit || !activeUser) return;
 
@@ -94,7 +106,6 @@ export default function LaporanFormPage() {
         state: { flash: isEdit ? 'Laporan berhasil diperbarui.' : 'Laporan berhasil dibuat.' },
       });
     } catch (err) {
-      // Pesan validasi dari backend ditampilkan per field.
       setSubmitError(err.message);
       setFieldErrors(err.errors || {});
     } finally {
@@ -105,11 +116,15 @@ export default function LaporanFormPage() {
   const title = isEdit ? `Ubah Laporan #${id}` : 'Buat Laporan Baru';
   const backTo = isEdit ? `/laporan/${id}` : '/laporan';
 
+  const baseDate = isEdit && laporan?.waktu_dibuat ? new Date(laporan.waktu_dibuat) : new Date();
+  const slaHours = SLA_HOURS[form.prioritas] || 72;
+  const estimatedDeadline = new Date(baseDate.getTime() + slaHours * 60 * 60 * 1000);
+
   if (loading) {
     return (
       <div className="mx-auto max-w-2xl space-y-4">
-        <div className="h-8 w-52 animate-pulse rounded-lg bg-subtle" />
-        <div className="h-96 animate-pulse rounded-2xl bg-subtle" />
+        <div className="h-6 w-48 animate-pulse rounded bg-subtle" />
+        <div className="h-96 animate-pulse rounded-lg bg-subtle" />
       </div>
     );
   }
@@ -125,7 +140,6 @@ export default function LaporanFormPage() {
     );
   }
 
-  // Backend tetap menegakkan aturan ini (403/409); pengecekan di sini hanya untuk UX.
   if (isEdit && laporan && !bisaUbahLaporan(laporan, activeUser)) {
     return (
       <div className="surface-card p-6 text-center">
@@ -142,31 +156,45 @@ export default function LaporanFormPage() {
   }
 
   return (
-    <div className="animate-fade-up mx-auto max-w-2xl space-y-6">
+    <div className="animate-fade-up mx-auto max-w-2xl space-y-5">
       <div>
-        <Link to={backTo} className="text-sm font-medium text-ink-muted hover:text-accent-ink">
-          Kembali
-        </Link>
-        <h1 className="mt-1.5 text-2xl font-bold tracking-tight text-ink">{title}</h1>
+        <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-sm text-ink-muted">
+          <Link
+            to={backTo}
+            className="inline-flex items-center gap-1 font-medium transition-colors hover:text-accent-ink"
+          >
+            <IconChevronLeft className="h-4 w-4" />
+            <span>{isEdit ? `Laporan #${id}` : 'Daftar Laporan'}</span>
+          </Link>
+          <span aria-hidden="true">/</span>
+          <span className="text-ink">{isEdit ? 'Ubah' : 'Buat Baru'}</span>
+        </nav>
+
+        <h1 className="mt-2 text-2xl font-bold tracking-tight text-ink">{title}</h1>
         <p className="mt-1 text-sm text-ink-muted">
-          Tenggat penanganan dihitung otomatis dari prioritas saat laporan dibuat.
+          Tenggat penanganan dihitung otomatis dari prioritas laporan.
         </p>
       </div>
 
-      <form onSubmit={handleSubmit} noValidate className="surface-card space-y-5 p-6 sm:p-7">
+      <form onSubmit={handleSubmit} noValidate className="surface-card space-y-5 p-5 sm:p-6">
         {submitError && (
-          <div role="alert" className="rounded-xl bg-danger-soft px-4 py-3 text-sm text-danger">
+          <div role="alert" className="rounded-md bg-danger-soft px-4 py-3 text-sm text-danger">
             {submitError}
           </div>
         )}
 
         {master.error && (
-          <div className="rounded-xl bg-warning-soft px-4 py-3 text-sm text-warning">
+          <div className="rounded-md bg-warning-soft px-4 py-3 text-sm text-warning">
             Pilihan kategori dan lokasi gagal dimuat: {master.error}
           </div>
         )}
 
-        <Field label="Judul" name="judul" error={fieldErrors.judul}>
+        <Field
+          label="Judul"
+          name="judul"
+          error={fieldErrors.judul}
+          counter={`${form.judul.length}/150`}
+        >
           <input
             id="judul"
             name="judul"
@@ -178,7 +206,12 @@ export default function LaporanFormPage() {
           />
         </Field>
 
-        <Field label="Deskripsi" name="deskripsi" error={fieldErrors.deskripsi}>
+        <Field
+          label="Deskripsi"
+          name="deskripsi"
+          error={fieldErrors.deskripsi}
+          counter={`${form.deskripsi.length}/2000`}
+        >
           <textarea
             id="deskripsi"
             name="deskripsi"
@@ -201,7 +234,7 @@ export default function LaporanFormPage() {
               disabled={master.loading}
               className={inputClass(fieldErrors.kategori_id)}
             >
-              <option value="">{master.loading ? 'Memuat...' : '-- Pilih Kategori --'}</option>
+              <option value="">{master.loading ? 'Memuat...' : 'Pilih kategori'}</option>
               {master.kategori.map((k) => (
                 <option key={k.id} value={k.id}>{k.nama}</option>
               ))}
@@ -217,7 +250,7 @@ export default function LaporanFormPage() {
               disabled={master.loading}
               className={inputClass(fieldErrors.lokasi_id)}
             >
-              <option value="">{master.loading ? 'Memuat...' : '-- Pilih Lokasi --'}</option>
+              <option value="">{master.loading ? 'Memuat...' : 'Pilih lokasi'}</option>
               {master.lokasi.map((l) => (
                 <option key={l.id} value={l.id}>{formatLokasi(l)}</option>
               ))}
@@ -231,7 +264,7 @@ export default function LaporanFormPage() {
             {PRIORITAS_OPTIONS.map((p) => (
               <label
                 key={p}
-                className={`flex cursor-pointer flex-col rounded-xl border px-3.5 py-3 text-sm transition-colors ${
+                className={`flex cursor-pointer flex-col rounded-md border px-3.5 py-2.5 text-sm transition-colors ${
                   form.prioritas === p
                     ? 'border-accent bg-accent-soft'
                     : 'border-hairline bg-canvas hover:bg-subtle'
@@ -244,32 +277,36 @@ export default function LaporanFormPage() {
                     value={p}
                     checked={form.prioritas === p}
                     onChange={handleChange}
-                    style={{ accentColor: 'var(--accent)' }}
+                    className="accent-accent"
                   />
                   {p}
                 </span>
-                <span className="mt-0.5 font-mono text-xs text-ink-muted">
-                  Tenggat {SLA_LABEL[p]}
+                <span className="mt-0.5 text-xs text-ink-muted">
+                  SLA {SLA_LABEL[p]}
                 </span>
               </label>
             ))}
           </div>
+          <p className="mt-2 text-xs text-ink-muted">
+            Estimasi tenggat:{' '}
+            <span className="font-mono tabular-nums">{formatTanggal(estimatedDeadline)}</span>
+          </p>
           {fieldErrors.prioritas && (
             <p className="mt-1 text-xs text-danger">{fieldErrors.prioritas}</p>
           )}
         </fieldset>
 
-        <div className="flex justify-end gap-2.5 border-t border-hairline pt-4">
+        <div className="flex justify-end gap-2 border-t border-hairline pt-4">
           <Link
             to={backTo}
-            className="rounded-full bg-subtle px-4 py-2 text-sm font-medium text-ink transition-colors hover:opacity-85"
+            className="inline-flex h-9 items-center rounded-md border border-hairline bg-surface px-4 text-sm font-medium text-ink transition-all hover:bg-subtle active:scale-[0.98]"
           >
             Batal
           </Link>
           <button
             type="submit"
             disabled={submitting}
-            className="rounded-full bg-accent px-5 py-2 text-sm font-medium text-white transition-colors hover:bg-accent-hover disabled:opacity-50"
+            className="inline-flex h-9 items-center rounded-md bg-accent px-4 text-sm font-medium text-white transition-all hover:bg-accent-hover active:scale-[0.98] disabled:opacity-50"
           >
             {submitting ? 'Menyimpan...' : isEdit ? 'Simpan Perubahan' : 'Kirim Laporan'}
           </button>
@@ -279,12 +316,15 @@ export default function LaporanFormPage() {
   );
 }
 
-function Field({ label, name, error, children }) {
+function Field({ label, name, error, counter, children }) {
   return (
     <div>
-      <label htmlFor={name} className="block text-sm font-medium text-ink">
-        {label}
-      </label>
+      <div className="flex items-baseline justify-between gap-2">
+        <label htmlFor={name} className="block text-sm font-medium text-ink">
+          {label}
+        </label>
+        {counter && <span className="font-mono text-xs text-ink-muted">{counter}</span>}
+      </div>
       {children}
       {error && <p className="mt-1 text-xs text-danger">{error}</p>}
     </div>
