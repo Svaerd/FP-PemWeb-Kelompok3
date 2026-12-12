@@ -107,28 +107,28 @@ export default function LaporanListPage() {
   const meta = result.meta;
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-semibold text-slate-900">Daftar Laporan</h1>
-          <p className="text-sm text-slate-500">Pantau laporan kerusakan fasilitas kampus beserta status dan tenggat SLA.</p>
+          <h1 className="text-2xl font-bold text-slate-900">Daftar Laporan</h1>
+          <p className="mt-1 text-sm text-slate-600">Pantau laporan kerusakan fasilitas kampus beserta status dan tenggat SLA.</p>
         </div>
         <Link
           to="/laporan/baru"
-          className="rounded-md bg-slate-900 px-3 py-2 text-sm font-medium text-white hover:bg-slate-700"
+          className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800"
         >
           + Buat Laporan
         </Link>
       </div>
 
       {flash && (
-        <div className="flex items-start justify-between gap-3 rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800">
+        <div className="flex items-start justify-between gap-3 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
           <span>{flash}</span>
           <button type="button" onClick={() => setFlash(null)} className="text-emerald-700 hover:underline">Tutup</button>
         </div>
       )}
 
-      <section className="space-y-3 rounded-lg border border-slate-200 bg-white p-4">
+      <section className="space-y-3 rounded-lg border border-slate-200 bg-white shadow-xs p-4">
         <input
           type="search"
           value={searchInput}
@@ -218,7 +218,7 @@ export default function LaporanListPage() {
         )}
       </section>
 
-      <section className="overflow-hidden rounded-lg border border-slate-200 bg-white">
+      <section className="overflow-hidden rounded-lg border border-slate-200 bg-white shadow-xs">
         {loading ? (
           <p className="p-8 text-center text-sm text-slate-500">Memuat laporan...</p>
         ) : error ? (
@@ -234,7 +234,7 @@ export default function LaporanListPage() {
             <button
               type="button"
               onClick={() => setReloadKey((k) => k + 1)}
-              className="rounded-md border border-slate-300 px-3 py-1.5 text-sm hover:bg-slate-50"
+              className="rounded-md border border-slate-300 px-3 py-1.5 text-sm text-slate-700 hover:bg-slate-50"
             >
               Coba lagi
             </button>
@@ -253,16 +253,16 @@ export default function LaporanListPage() {
         ) : (
           <div className="overflow-x-auto">
             <table className="min-w-full divide-y divide-slate-200 text-sm">
-              <thead className="bg-slate-50 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+              <thead className="bg-slate-50">
                 <tr>
-                  <th className="px-4 py-3">Laporan</th>
-                  <th className="px-4 py-3">Lokasi</th>
-                  <th className="px-4 py-3">Prioritas</th>
-                  <th className="px-4 py-3">Status</th>
-                  <th className="px-4 py-3">Tenggat</th>
+                  <th className="px-4 py-3 text-left font-semibold text-slate-700">Laporan</th>
+                  <th className="px-4 py-3 text-left font-semibold text-slate-700">Lokasi</th>
+                  <th className="px-4 py-3 text-left font-semibold text-slate-700">Prioritas</th>
+                  <th className="px-4 py-3 text-left font-semibold text-slate-700">Status</th>
+                  <th className="px-4 py-3 text-left font-semibold text-slate-700">Tenggat</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-slate-200">
                 {result.data.map((l) => (
                   <tr key={l.id} className="hover:bg-slate-50">
                     <td className="px-4 py-3">
@@ -317,7 +317,7 @@ export default function LaporanListPage() {
               type="button"
               disabled={page <= 1}
               onClick={() => updateParams({ page: page - 1 > 1 ? page - 1 : '' }, { resetPage: false })}
-              className="rounded-md border border-slate-300 px-3 py-1.5 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+              className="rounded-md border border-slate-300 px-3 py-1.5 text-sm text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
             >
               Sebelumnya
             </button>
@@ -328,7 +328,7 @@ export default function LaporanListPage() {
               type="button"
               disabled={page >= meta.total_pages}
               onClick={() => updateParams({ page: page + 1 }, { resetPage: false })}
-              className="rounded-md border border-slate-300 px-3 py-1.5 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+              className="rounded-md border border-slate-300 px-3 py-1.5 text-sm text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
             >
               Berikutnya
             </button>

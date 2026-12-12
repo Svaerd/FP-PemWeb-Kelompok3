@@ -14,7 +14,7 @@ const EMPTY_FORM = {
 };
 
 const inputClass = (hasError) =>
-  `w-full rounded-md border px-3 py-2 text-sm ${hasError ? 'border-rose-400 bg-rose-50' : 'border-slate-300 bg-white'}`;
+  `mt-1 w-full rounded-md border px-3 py-2 text-sm ${hasError ? 'border-rose-400 bg-rose-50' : 'border-slate-300 bg-white'}`;
 
 /** Satu komponen untuk /laporan/baru (buat) dan /laporan/:id/edit (ubah). */
 export default function LaporanFormPage() {
@@ -142,24 +142,24 @@ export default function LaporanFormPage() {
   }
 
   return (
-    <div className="mx-auto max-w-2xl space-y-4">
+    <div className="mx-auto max-w-2xl space-y-6">
       <div>
         <Link to={backTo} className="text-sm text-slate-500 hover:text-slate-900">&larr; Kembali</Link>
-        <h1 className="mt-1 text-xl font-semibold text-slate-900">{title}</h1>
-        <p className="text-sm text-slate-500">
+        <h1 className="mt-1 text-2xl font-bold text-slate-900">{title}</h1>
+        <p className="mt-1 text-sm text-slate-600">
           Tenggat penanganan dihitung otomatis dari prioritas saat laporan dibuat.
         </p>
       </div>
 
-      <form onSubmit={handleSubmit} noValidate className="space-y-4 rounded-lg border border-slate-200 bg-white p-5">
+      <form onSubmit={handleSubmit} noValidate className="space-y-4 rounded-lg border border-slate-200 bg-white shadow-xs p-5">
         {submitError && (
-          <div role="alert" className="rounded-md border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700">
+          <div role="alert" className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
             {submitError}
           </div>
         )}
 
         {master.error && (
-          <div className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-800">
+          <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
             Pilihan kategori dan lokasi gagal dimuat: {master.error}
           </div>
         )}
@@ -199,7 +199,7 @@ export default function LaporanFormPage() {
               disabled={master.loading}
               className={inputClass(fieldErrors.kategori_id)}
             >
-              <option value="">{master.loading ? 'Memuat...' : 'Pilih kategori'}</option>
+              <option value="">{master.loading ? 'Memuat...' : '-- Pilih Kategori --'}</option>
               {master.kategori.map((k) => (
                 <option key={k.id} value={k.id}>{k.nama}</option>
               ))}
@@ -215,7 +215,7 @@ export default function LaporanFormPage() {
               disabled={master.loading}
               className={inputClass(fieldErrors.lokasi_id)}
             >
-              <option value="">{master.loading ? 'Memuat...' : 'Pilih lokasi'}</option>
+              <option value="">{master.loading ? 'Memuat...' : '-- Pilih Lokasi --'}</option>
               {master.lokasi.map((l) => (
                 <option key={l.id} value={l.id}>{formatLokasi(l)}</option>
               ))}
@@ -224,8 +224,8 @@ export default function LaporanFormPage() {
         </div>
 
         <fieldset>
-          <legend className="mb-1.5 block text-sm font-medium text-slate-700">Prioritas</legend>
-          <div className="grid gap-2 sm:grid-cols-3">
+          <legend className="block text-sm font-medium text-slate-700">Prioritas</legend>
+          <div className="mt-1 grid gap-2 sm:grid-cols-3">
             {PRIORITAS_OPTIONS.map((p) => (
               <label
                 key={p}
@@ -245,13 +245,13 @@ export default function LaporanFormPage() {
         </fieldset>
 
         <div className="flex justify-end gap-2 border-t border-slate-100 pt-4">
-          <Link to={backTo} className="rounded-md border border-slate-300 px-3 py-2 text-sm hover:bg-slate-50">
+          <Link to={backTo} className="rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50">
             Batal
           </Link>
           <button
             type="submit"
             disabled={submitting}
-            className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700 disabled:opacity-50"
+            className="rounded-md bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800 disabled:opacity-50"
           >
             {submitting ? 'Menyimpan...' : isEdit ? 'Simpan Perubahan' : 'Kirim Laporan'}
           </button>
@@ -264,7 +264,7 @@ export default function LaporanFormPage() {
 function Field({ label, name, error, children }) {
   return (
     <div>
-      <label htmlFor={name} className="mb-1.5 block text-sm font-medium text-slate-700">{label}</label>
+      <label htmlFor={name} className="block text-sm font-medium text-slate-700">{label}</label>
       {children}
       {error && <p className="mt-1 text-xs text-rose-600">{error}</p>}
     </div>

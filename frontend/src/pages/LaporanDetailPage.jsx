@@ -100,33 +100,33 @@ export default function LaporanDetailPage() {
   const penugasanLama = laporan.penugasan.filter((p) => !p.aktif);
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-6">
       <Link to="/laporan" className="text-sm text-slate-500 hover:text-slate-900">&larr; Daftar laporan</Link>
 
       {flash && (
-        <div className="flex items-start justify-between gap-3 rounded-md border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800">
+        <div className="flex items-start justify-between gap-3 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
           <span>{flash}</span>
           <button type="button" onClick={() => setFlash(null)} className="text-emerald-700 hover:underline">Tutup</button>
         </div>
       )}
 
       {laporan.potensi_duplikat && laporan.status === 'Dilaporkan' && (
-        <div className="rounded-md border border-yellow-300 bg-yellow-50 px-3 py-2 text-sm text-yellow-900">
+        <div className="rounded-lg border border-orange-200 bg-orange-50 px-4 py-3 text-sm text-orange-800">
           Ada laporan aktif lain di lokasi dan kategori yang sama. Admin perlu memverifikasi apakah laporan ini duplikat.
         </div>
       )}
 
       {actionError && (
-        <div role="alert" className="rounded-md border border-rose-200 bg-rose-50 px-3 py-2 text-sm text-rose-700">
+        <div role="alert" className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800">
           {actionError}
         </div>
       )}
 
-      <section className="rounded-lg border border-slate-200 bg-white p-5">
+      <section className="rounded-lg border border-slate-200 bg-white shadow-xs p-5">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="space-y-2">
             <p className="text-xs font-medium uppercase tracking-wide text-slate-400">Laporan #{laporan.id}</p>
-            <h1 className="text-xl font-semibold text-slate-900">{laporan.judul}</h1>
+            <h1 className="text-2xl font-bold text-slate-900">{laporan.judul}</h1>
             <div className="flex flex-wrap items-center gap-1.5">
               <StatusBadge status={laporan.status} />
               <PrioritasBadge prioritas={laporan.prioritas} />
@@ -139,7 +139,7 @@ export default function LaporanDetailPage() {
             <div className="flex gap-2">
               <Link
                 to={`/laporan/${laporan.id}/edit`}
-                className="rounded-md border border-slate-300 px-3 py-1.5 text-sm hover:bg-slate-50"
+                className="rounded-md border border-slate-300 bg-white px-3 py-1.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
               >
                 Ubah
               </Link>
@@ -147,7 +147,7 @@ export default function LaporanDetailPage() {
                 type="button"
                 onClick={handleDelete}
                 disabled={deleting}
-                className="rounded-md border border-rose-300 px-3 py-1.5 text-sm text-rose-700 hover:bg-rose-50 disabled:opacity-50"
+                className="rounded-md border border-rose-300 bg-white px-3 py-1.5 text-sm font-medium text-rose-700 hover:bg-rose-50 disabled:opacity-50"
               >
                 {deleting ? 'Menghapus...' : 'Hapus'}
               </button>
@@ -169,14 +169,14 @@ export default function LaporanDetailPage() {
 
       <div className="grid gap-4 lg:grid-cols-3">
         <div className="space-y-4 lg:col-span-2">
-          <section className="rounded-lg border border-slate-200 bg-white p-5">
+          <section className="rounded-lg border border-slate-200 bg-white shadow-xs p-5">
             <h2 className="text-sm font-semibold text-slate-900">Teknisi Bertugas</h2>
             {penugasanAktif.length === 0 ? (
               <p className="mt-2 text-sm text-slate-500">
                 {penugasanLama.length > 0 ? 'Tidak ada teknisi yang aktif bertugas.' : 'Belum ada teknisi yang ditugaskan.'}
               </p>
             ) : (
-              <ul className="mt-2 divide-y divide-slate-100 text-sm">
+              <ul className="mt-2 divide-y divide-slate-200 text-sm">
                 {penugasanAktif.map((p) => (
                   <li key={p.id} className="flex justify-between py-2">
                     <span className="font-medium text-slate-800">{p.teknisi.nama}</span>
@@ -192,19 +192,19 @@ export default function LaporanDetailPage() {
             )}
           </section>
 
-          <section className="rounded-lg border border-slate-200 bg-white p-5">
+          <section className="rounded-lg border border-slate-200 bg-white shadow-xs p-5">
             <h2 className="text-sm font-semibold text-slate-900">Suku Cadang Terpakai</h2>
             {laporan.pemakaian_suku_cadang.length === 0 ? (
               <p className="mt-2 text-sm text-slate-500">Belum ada suku cadang yang dicatat.</p>
             ) : (
               <table className="mt-2 min-w-full text-sm">
-                <thead className="text-left text-xs uppercase tracking-wide text-slate-500">
+                <thead className="text-left text-slate-700">
                   <tr>
-                    <th className="py-1.5">Suku cadang</th>
-                    <th className="py-1.5 text-right">Jumlah</th>
+                    <th className="py-1.5 font-semibold">Suku cadang</th>
+                    <th className="py-1.5 font-semibold text-right">Jumlah</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-slate-200">
                   {laporan.pemakaian_suku_cadang.map((p) => (
                     <tr key={p.id}>
                       <td className="py-2 text-slate-800">{p.suku_cadang.nama}</td>
