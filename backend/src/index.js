@@ -8,8 +8,6 @@ import selesaikanRouter from './routes/selesaikan.js';
 import laporanRouter from './routes/laporan.js';
 import masterDataRouter from './routes/masterData.js';
 import penugasanRouter from './routes/penugasan.js';
-import masterDataRouter from './routes/masterData.js';
-import penugasanRouter from './routes/penugasan.js';
 
 const app = express();
 const PORT = process.env.PORT || 5000;
