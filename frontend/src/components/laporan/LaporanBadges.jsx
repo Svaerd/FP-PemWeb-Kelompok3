@@ -1,32 +1,43 @@
-const STATUS_OUTLINE =
-  'inline-flex items-center rounded-md border border-hairline px-2 py-0.5 text-xs font-medium whitespace-nowrap';
+import { IconAlertCircle, IconDuplicate, IconStatus } from '../Icons.jsx';
 
 const STATUS_TEXT = {
-  Dilaporkan: 'text-ink-secondary',
-  Ditugaskan: 'text-ink-secondary',
-  Dikerjakan: 'text-ink-secondary',
-  Selesai: 'text-teal-accent',
+  Dilaporkan: 'text-ink',
+  Ditugaskan: 'text-ink',
+  Dikerjakan: 'text-ink',
+  Selesai: 'text-success',
   Ditolak: 'text-ink-muted',
   Duplikat: 'text-ink-muted',
 };
 
-const PRIORITAS_TEXT = {
-  Tinggi: 'text-danger',
-  Sedang: 'text-ink-secondary',
-  Rendah: 'text-ink-muted',
+const PRIORITAS_STYLES = {
+  Tinggi: 'text-danger font-semibold',
+  Sedang: 'text-ink-secondary font-medium',
+  Rendah: 'text-ink-muted font-normal',
 };
 
 export function StatusBadge({ status }) {
   return (
-    <span className={`${STATUS_OUTLINE} ${STATUS_TEXT[status] || 'text-ink-secondary'}`}>
-      {status}
+    <span
+      className={`inline-flex items-center gap-1.5 text-xs font-medium whitespace-nowrap ${
+        STATUS_TEXT[status] || 'text-ink-secondary'
+      }`}
+    >
+      <IconStatus status={status} />
+      <span>{status}</span>
     </span>
   );
 }
 
 export function PrioritasBadge({ prioritas }) {
   return (
-    <span className={`text-xs font-medium whitespace-nowrap ${PRIORITAS_TEXT[prioritas] || 'text-ink-muted'}`}>
+    <span
+      className={`inline-flex items-center gap-1.5 text-xs whitespace-nowrap ${
+        PRIORITAS_STYLES[prioritas] || 'text-ink-muted'
+      }`}
+    >
+      {prioritas === 'Tinggi' && (
+        <span className="h-3 w-0.5 rounded-full bg-danger" aria-hidden="true" />
+      )}
       {prioritas}
     </span>
   );
@@ -35,10 +46,11 @@ export function PrioritasBadge({ prioritas }) {
 export function TerlambatBadge() {
   return (
     <span
-      className="inline-flex items-center rounded-md bg-danger-soft px-2 py-0.5 text-xs font-medium text-danger whitespace-nowrap"
+      className="inline-flex items-center gap-1 text-xs font-medium text-danger whitespace-nowrap"
       title="Tenggat SLA sudah lewat"
     >
-      Terlambat
+      <IconAlertCircle />
+      <span>Terlambat</span>
     </span>
   );
 }
@@ -46,10 +58,11 @@ export function TerlambatBadge() {
 export function DuplikatBadge() {
   return (
     <span
-      className="inline-flex items-center rounded-md border border-hairline px-2 py-0.5 text-xs font-medium text-warning whitespace-nowrap"
+      className="inline-flex items-center gap-1 text-xs font-medium text-warning whitespace-nowrap"
       title="Ada laporan aktif lain di lokasi dan kategori yang sama"
     >
-      Potensi duplikat
+      <IconDuplicate />
+      <span>Potensi duplikat</span>
     </span>
   );
 }

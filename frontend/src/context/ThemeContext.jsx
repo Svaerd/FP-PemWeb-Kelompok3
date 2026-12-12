@@ -3,14 +3,21 @@ import { createContext, useContext, useEffect, useState } from 'react';
 const THEME_KEY = 'cfc_theme';
 const ThemeContext = createContext(null);
 
-export function ThemeProvider({ children }) {
-  const [theme, setTheme] = useState(() => {
-    try {
-      return localStorage.getItem(THEME_KEY) === 'light' ? 'light' : 'dark';
-    } catch {
+function resolveInitialTheme() {
+  try {
+    const saved = localStorage.getItem(THEME_KEY);
+    if (saved === 'light' || saved === 'dark') return saved;
+    if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
       return 'dark';
     }
-  });
+  } catch {
+    // Abaikan jika storage atau matchMedia tidak tersedia
+  }
+  return 'light';
+}
+
+export function ThemeProvider({ children }) {
+  const [theme, setTheme] = useState(resolveInitialTheme);
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', theme === 'dark');
