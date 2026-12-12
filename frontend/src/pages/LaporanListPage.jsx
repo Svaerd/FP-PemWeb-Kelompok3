@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { apiFetch } from '../lib/api.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useMasterOptions } from '../hooks/useMasterOptions.js';
@@ -17,94 +17,83 @@ import {
   TerlambatBadge,
 } from '../components/laporan/LaporanBadges.jsx';
 
-const FILTER_KEYS = ['search', 'status', 'kategori', 'prioritas', 'gedung', 'sort', 'page', 'limit'];
 const LIMIT_OPTIONS = [10, 20, 50];
-const SEARCH_DEBOUNCE_MS = 400;
 
 const selectClass = 'rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-sm';
 
 export default function LaporanListPage() {
   const { activeUser } = useAuth();
   const master = useMasterOptions();
+  const location = useLocation();
+
+  // Filter disimpan di URL (mis. /laporan?status=Dilaporkan&page=2).
+  // Cara kerjanya seperti useState, tetapi filter tetap ada saat halaman
+  // di-refresh atau tombol back ditekan.
   const [searchParams, setSearchParams] = useSearchParams();
+  const filter = {
+    search: searchParams.get('search') || '',
+    status: searchParams.get('status') || '',
+    kategori: searchParams.get('kategori') || '',
+    prioritas: searchParams.get('prioritas') || '',
+    gedung: searchParams.get('gedung') || '',
+    sort: searchParams.get('sort') || 'terbaru',
+    page: Number(searchParams.get('page')) || 1,
+    limit: Number(searchParams.get('limit')) || 10,
+  };
+  const adaFilter = filter.search || filter.status || filter.kategori || filter.prioritas || filter.gedung;
 
-  // URL adalah sumber kebenaran filter: bisa di-refresh, dibagikan, dan tombol back tetap bekerja.
-  const queryString = buildQueryString(searchParams);
-  const page = Number(searchParams.get('page')) || 1;
-  const limit = Number(searchParams.get('limit')) || 10;
-
-  const [searchInput, setSearchInput] = useState(searchParams.get('search') || '');
-  const [result, setResult] = useState({ data: [], meta: null });
+  const [searchText, setSearchText] = useState(filter.search);
+  const [laporan, setLaporan] = useState([]);
+  const [meta, setMeta] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
-  const [reloadKey, setReloadKey] = useState(0);
-
-  // Pesan sukses dari halaman detail (mis. setelah hapus) cukup tampil sekali.
-  const location = useLocation();
-  const navigate = useNavigate();
+  // Pesan sukses dari halaman lain (mis. setelah laporan dihapus).
   const [flash, setFlash] = useState(location.state?.flash || null);
-  useEffect(() => {
-    if (location.state?.flash) {
-      navigate(`${location.pathname}${location.search}`, { replace: true, state: null });
-    }
-  }, []);
 
-  // Debounce kotak pencarian sebelum menulis ke URL.
+  async function loadLaporan() {
+    try {
+      setLoading(true);
+      setError(null);
+      const result = await apiFetch(`/api/laporan?${searchParams.toString()}`);
+      setLaporan(result.data);
+      setMeta(result.meta);
+    } catch (err) {
+      setError(err);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  // Muat ulang setiap kali filter di URL atau pengguna aktif berubah.
   useEffect(() => {
-    const current = searchParams.get('search') || '';
-    if (searchInput.trim() === current) return undefined;
-    const timer = setTimeout(() => updateParams({ search: searchInput.trim() }), SEARCH_DEBOUNCE_MS);
+    if (activeUser) loadLaporan();
+  }, [searchParams, activeUser?.id]);
+
+  // Ubah satu filter di URL. Filter baru selalu mulai lagi dari halaman 1.
+  function updateFilter(name, value) {
+    const params = new URLSearchParams(searchParams); // salinan URL saat ini
+    if (value) params.set(name, value);
+    else params.delete(name);
+    if (name !== 'page') params.delete('page');
+    setSearchParams(params);
+  }
+
+  // Pencarian otomatis 400 ms setelah pengguna berhenti mengetik.
+  // Polanya sama dengan timer + cleanup di Modul 5 bagian 9 (setTimeout/clearTimeout).
+  useEffect(() => {
+    if (searchText.trim() === filter.search) return;
+    const timer = setTimeout(() => updateFilter('search', searchText.trim()), 400);
     return () => clearTimeout(timer);
-  }, [searchInput]);
+  }, [searchText, searchParams]);
 
+  // Jika URL berubah dari luar (tombol back/reset), samakan isi kotak pencarian.
   useEffect(() => {
-    if (!activeUser) return undefined;
-    let cancelled = false;
+    setSearchText(filter.search);
+  }, [filter.search]);
 
-    async function load() {
-      try {
-        setLoading(true);
-        setError(null);
-        const payload = await apiFetch(`/api/laporan${queryString ? `?${queryString}` : ''}`);
-        if (!cancelled) setResult(payload);
-      } catch (err) {
-        if (!cancelled) {
-          setError(err);
-          setResult({ data: [], meta: null });
-        }
-      } finally {
-        if (!cancelled) setLoading(false);
-      }
-    }
-
-    load();
-    return () => {
-      cancelled = true;
-    };
-  }, [queryString, activeUser?.id, reloadKey]);
-
-  // Bentuk fungsi (prev => next) agar timer debounce tidak menimpa filter
-  // lain yang diubah pengguna selama jeda 400 ms.
-  function updateParams(changes, { resetPage = true } = {}) {
-    setSearchParams((prev) => {
-      const next = new URLSearchParams(prev);
-      for (const [key, value] of Object.entries(changes)) {
-        if (value === '' || value === null || value === undefined) next.delete(key);
-        else next.set(key, String(value));
-      }
-      // Filter berubah -> kembali ke halaman 1.
-      if (resetPage && !('page' in changes)) next.delete('page');
-      return next;
-    });
+  function resetFilter() {
+    setSearchParams({});
   }
-
-  function resetFilters() {
-    setSearchInput('');
-    setSearchParams(new URLSearchParams());
-  }
-
-  const hasFilter = ['search', 'status', 'kategori', 'prioritas', 'gedung'].some((k) => searchParams.get(k));
-  const meta = result.meta;
 
   return (
     <div className="space-y-6">
@@ -131,8 +120,8 @@ export default function LaporanListPage() {
       <section className="space-y-3 rounded-lg border border-slate-200 bg-white shadow-xs p-4">
         <input
           type="search"
-          value={searchInput}
-          onChange={(e) => setSearchInput(e.target.value)}
+          value={searchText}
+          onChange={(e) => setSearchText(e.target.value)}
           placeholder="Cari judul atau deskripsi laporan..."
           aria-label="Cari laporan"
           className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm"
@@ -142,8 +131,8 @@ export default function LaporanListPage() {
           <select
             aria-label="Filter status"
             className={selectClass}
-            value={searchParams.get('status') || ''}
-            onChange={(e) => updateParams({ status: e.target.value })}
+            value={filter.status}
+            onChange={(e) => updateFilter('status', e.target.value)}
           >
             <option value="">Semua status</option>
             {STATUS_OPTIONS.map((s) => (
@@ -154,8 +143,8 @@ export default function LaporanListPage() {
           <select
             aria-label="Filter prioritas"
             className={selectClass}
-            value={searchParams.get('prioritas') || ''}
-            onChange={(e) => updateParams({ prioritas: e.target.value })}
+            value={filter.prioritas}
+            onChange={(e) => updateFilter('prioritas', e.target.value)}
           >
             <option value="">Semua prioritas</option>
             {PRIORITAS_OPTIONS.map((p) => (
@@ -166,8 +155,8 @@ export default function LaporanListPage() {
           <select
             aria-label="Filter kategori"
             className={selectClass}
-            value={searchParams.get('kategori') || ''}
-            onChange={(e) => updateParams({ kategori: e.target.value })}
+            value={filter.kategori}
+            onChange={(e) => updateFilter('kategori', e.target.value)}
             disabled={master.loading || Boolean(master.error)}
           >
             <option value="">Semua kategori</option>
@@ -179,8 +168,8 @@ export default function LaporanListPage() {
           <select
             aria-label="Filter gedung"
             className={selectClass}
-            value={searchParams.get('gedung') || ''}
-            onChange={(e) => updateParams({ gedung: e.target.value })}
+            value={filter.gedung}
+            onChange={(e) => updateFilter('gedung', e.target.value)}
             disabled={master.loading || Boolean(master.error)}
           >
             <option value="">Semua gedung</option>
@@ -192,18 +181,18 @@ export default function LaporanListPage() {
           <select
             aria-label="Urutkan"
             className={selectClass}
-            value={searchParams.get('sort') || 'terbaru'}
-            onChange={(e) => updateParams({ sort: e.target.value === 'terbaru' ? '' : e.target.value })}
+            value={filter.sort}
+            onChange={(e) => updateFilter('sort', e.target.value)}
           >
             {SORT_OPTIONS.map((o) => (
               <option key={o.value} value={o.value}>Urutkan: {o.label}</option>
             ))}
           </select>
 
-          {hasFilter && (
+          {adaFilter && (
             <button
               type="button"
-              onClick={resetFilters}
+              onClick={resetFilter}
               className="text-sm font-medium text-slate-600 underline-offset-2 hover:underline"
             >
               Reset filter
@@ -233,19 +222,19 @@ export default function LaporanListPage() {
             )}
             <button
               type="button"
-              onClick={() => setReloadKey((k) => k + 1)}
+              onClick={loadLaporan}
               className="rounded-md border border-slate-300 px-3 py-1.5 text-sm text-slate-700 hover:bg-slate-50"
             >
-              Coba lagi
+              Coba Lagi
             </button>
           </div>
-        ) : result.data.length === 0 ? (
+        ) : laporan.length === 0 ? (
           <div className="p-8 text-center">
             <p className="text-sm text-slate-500">
-              {hasFilter ? 'Tidak ada laporan yang cocok dengan filter.' : 'Belum ada laporan.'}
+              {adaFilter ? 'Tidak ada laporan yang cocok dengan filter.' : 'Belum ada laporan.'}
             </p>
-            {hasFilter && (
-              <button type="button" onClick={resetFilters} className="mt-2 text-sm font-medium text-slate-700 hover:underline">
+            {adaFilter && (
+              <button type="button" onClick={resetFilter} className="mt-2 text-sm font-medium text-slate-700 hover:underline">
                 Hapus semua filter
               </button>
             )}
@@ -263,7 +252,7 @@ export default function LaporanListPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200">
-                {result.data.map((l) => (
+                {laporan.map((l) => (
                   <tr key={l.id} className="hover:bg-slate-50">
                     <td className="px-4 py-3">
                       <Link to={`/laporan/${l.id}`} className="font-medium text-slate-900 hover:underline">
@@ -306,8 +295,8 @@ export default function LaporanListPage() {
             <select
               aria-label="Jumlah per halaman"
               className={selectClass}
-              value={limit}
-              onChange={(e) => updateParams({ limit: e.target.value === '10' ? '' : e.target.value })}
+              value={filter.limit}
+              onChange={(e) => updateFilter('limit', e.target.value)}
             >
               {LIMIT_OPTIONS.map((n) => (
                 <option key={n} value={n}>{n} / halaman</option>
@@ -315,8 +304,8 @@ export default function LaporanListPage() {
             </select>
             <button
               type="button"
-              disabled={page <= 1}
-              onClick={() => updateParams({ page: page - 1 > 1 ? page - 1 : '' }, { resetPage: false })}
+              disabled={meta.page <= 1}
+              onClick={() => updateFilter('page', meta.page - 1)}
               className="rounded-md border border-slate-300 px-3 py-1.5 text-sm text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
             >
               Sebelumnya
@@ -326,8 +315,8 @@ export default function LaporanListPage() {
             </span>
             <button
               type="button"
-              disabled={page >= meta.total_pages}
-              onClick={() => updateParams({ page: page + 1 }, { resetPage: false })}
+              disabled={meta.page >= meta.total_pages}
+              onClick={() => updateFilter('page', meta.page + 1)}
               className="rounded-md border border-slate-300 px-3 py-1.5 text-sm text-slate-700 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
             >
               Berikutnya
@@ -337,14 +326,4 @@ export default function LaporanListPage() {
       )}
     </div>
   );
-}
-
-/** Hanya meneruskan parameter yang dikenal backend, dalam urutan tetap. */
-function buildQueryString(searchParams) {
-  const params = new URLSearchParams();
-  for (const key of FILTER_KEYS) {
-    const value = searchParams.get(key);
-    if (value) params.set(key, value);
-  }
-  return params.toString();
 }
