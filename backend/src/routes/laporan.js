@@ -2,10 +2,24 @@ import { Router } from 'express';
 import prisma from '../lib/prisma.js';
 import { requireUser } from '../middlewares/auth.js';
 import { AppError } from '../middlewares/errorHandler.js';
-import { parseListQuery } from '../lib/laporanQuery.js';
-import { PRIORITAS, STATUS_AKTIF, hitungTenggat, withTerlambat } from '../lib/sla.js';
+import {
+  PRIORITAS,
+  STATUS_AKTIF,
+  STATUS_LAPORAN,
+  hitungTenggat,
+  withTerlambat,
+} from '../lib/sla.js';
 
 const router = Router();
+
+/** Pilihan urutan untuk ?sort= (id dipakai sebagai urutan kedua agar halaman stabil). */
+const SORT_OPTIONS = {
+  terbaru: [{ waktu_dibuat: 'desc' }, { id: 'desc' }],
+  // Enum Prioritas di database berurutan Tinggi, Sedang, Rendah,
+  // jadi 'asc' menaruh prioritas Tinggi paling atas.
+  prioritas: [{ prioritas: 'asc' }, { tenggat: 'asc' }, { id: 'desc' }],
+  tenggat: [{ tenggat: 'asc' }, { id: 'desc' }],
+};
 
 /** Relasi ringkas untuk baris daftar laporan (sesuai kontrak AGENTS.md). */
 const LIST_INCLUDE = {
@@ -63,8 +77,7 @@ function readText(body, field, max, errors) {
 
 function readId(body, field, errors) {
   const num = Number(body?.[field]);
-  if (body?.[field] === undefined || body[field] === null || body[field] === '' ||
-      !Number.isInteger(num) || num <= 0) {
+  if (!Number.isInteger(num) || num <= 0) {
     errors[field] = `${LABEL[field]} wajib dipilih`;
     return null;
   }
@@ -125,7 +138,42 @@ router.use(requireUser);
 // GET /api/laporan?search=&status=&kategori=&prioritas=&gedung=&sort=&page=&limit=
 router.get('/', async (req, res, next) => {
   try {
-    const { where, orderBy, page, limit } = parseListQuery(req.query);
+    // Pagination: halaman minimal 1, limit 1 sampai 100 (pola Modul 4 bagian 14.2)
+    const page = Math.max(Number(req.query.page) || 1, 1);
+    const limit = Math.min(Math.max(Number(req.query.limit) || 10, 1), 100);
+
+    const search = typeof req.query.search === 'string' ? req.query.search.trim() : '';
+    const gedung = typeof req.query.gedung === 'string' ? req.query.gedung : '';
+    const { status, prioritas, kategori, sort = 'terbaru' } = req.query;
+
+    // Nilai filter yang tidak dikenal ditolak (400) agar kesalahan terlihat jelas.
+    if (status && !STATUS_LAPORAN.includes(status)) {
+      throw new AppError(400, 'Filter status tidak valid', { status: `Pilih salah satu: ${STATUS_LAPORAN.join(', ')}` });
+    }
+    if (prioritas && !PRIORITAS.includes(prioritas)) {
+      throw new AppError(400, 'Filter prioritas tidak valid', { prioritas: `Pilih salah satu: ${PRIORITAS.join(', ')}` });
+    }
+    if (kategori && !(Number.isInteger(Number(kategori)) && Number(kategori) > 0)) {
+      throw new AppError(400, 'Filter kategori tidak valid', { kategori: 'Harus berupa ID kategori' });
+    }
+    if (!Object.keys(SORT_OPTIONS).includes(sort)) {
+      throw new AppError(400, 'Urutan tidak valid', { sort: `Pilih salah satu: ${Object.keys(SORT_OPTIONS).join(', ')}` });
+    }
+
+    // Filter hanya ditambahkan ke `where` jika diisi (pola Modul 4 bagian 14.1).
+    const where = {
+      ...(search && {
+        OR: [
+          { judul: { contains: search, mode: 'insensitive' } },
+          { deskripsi: { contains: search, mode: 'insensitive' } },
+        ],
+      }),
+      ...(status && { status }),
+      ...(prioritas && { prioritas }),
+      ...(kategori && { kategori_id: Number(kategori) }),
+      ...(gedung && { lokasi: { gedung } }),
+    };
+    const orderBy = SORT_OPTIONS[sort];
 
     const [rows, total] = await prisma.$transaction([
       prisma.laporan.findMany({
@@ -138,9 +186,8 @@ router.get('/', async (req, res, next) => {
       prisma.laporan.count({ where }),
     ]);
 
-    const now = new Date();
     res.json({
-      data: rows.map((row) => withTerlambat(row, now)),
+      data: rows.map(withTerlambat),
       meta: {
         page,
         limit,
