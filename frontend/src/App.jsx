@@ -4,6 +4,7 @@ import KategoriPage from './pages/KategoriPage.jsx';
 import LokasiPage from './pages/LokasiPage.jsx';
 import TeknisiPage from './pages/TeknisiPage.jsx';
 import SukuCadangPage from './pages/SukuCadangPage.jsx';
+import DashboardPage from './pages/DashboardPage.jsx';
 import LaporanListPage from './pages/LaporanListPage.jsx';
 import LaporanFormPage from './pages/LaporanFormPage.jsx';
 import LaporanDetailPage from './pages/LaporanDetailPage.jsx';
@@ -75,7 +76,7 @@ export default function App() {
           <main className="mx-auto max-w-6xl px-4 py-6">
             <Routes>
               <Route path="/" element={<Navigate to="/dashboard" replace />} />
-              <Route path="/dashboard" element={<PlaceholderPage title="Dashboard Monitoring" owner="Anggota 4" />} />
+              <Route path="/dashboard" element={<DashboardPage />} />
               <Route path="/laporan" element={<LaporanListPage />} />
               <Route path="/laporan/baru" element={<LaporanFormPage />} />
               <Route path="/laporan/:id" element={<LaporanDetailPage />} />

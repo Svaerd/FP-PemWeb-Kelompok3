@@ -3,6 +3,8 @@ import express from 'express';
 import cors from 'cors';
 import prisma from './lib/prisma.js';
 import { errorHandler } from './middlewares/errorHandler.js';
+import dashboardRouter from './routes/dashboard.js';
+import selesaikanRouter from './routes/selesaikan.js';
 import laporanRouter from './routes/laporan.js';
 import masterDataRouter from './routes/masterData.js';
 import penugasanRouter from './routes/penugasan.js';
@@ -52,6 +54,8 @@ app.use('/api/laporan', penugasanRouter);
 
 // TODO Tahap 1:
 // Anggota 4: /api/laporan/:id/selesaikan, /api/dashboard/ringkasan
+app.use('/api/dashboard', dashboardRouter);
+app.use('/api/laporan', selesaikanRouter);
 
 app.use((_req, res) => {
   res.status(404).json({ message: 'Endpoint tidak ditemukan', errors: {} });
