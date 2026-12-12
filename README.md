@@ -23,7 +23,11 @@ FP-PemWeb-Kelompok3/
 │       ├── 03-laporan-detail.png
 │       ├── 04-laporan-form.png
 │       ├── 05-suku-cadang.png
-│       └── 06-teknisi.png
+│       ├── 06-teknisi.png
+│       ├── s1-selesai-timeline.png
+│       ├── s2-reassign-modal.png
+│       ├── s3-stok-kurang-409.png
+│       └── s6-kuota-penuh-409.png
 ├── backend/
 │   ├── prisma/
 │   │   ├── migrations/
@@ -302,6 +306,8 @@ SEMUA 8 SKENARIO VERIFIKASI LULUS!
 }
 ```
 
+![Skenario 1 - Laporan Selesai dan Linimasa](docs/screenshots/s1-selesai-timeline.png)
+
 #### Skenario 2 - Penugasan Ulang Teknisi (`Ditugaskan -> Ditugaskan`)
 
 `POST /api/laporan/:id/tugaskan` kembali ke teknisi awal (HTTP `200`, penugasan lama `aktif: false`, tanpa error `P2002`):
@@ -325,6 +331,8 @@ SEMUA 8 SKENARIO VERIFIKASI LULUS!
 }
 ```
 
+![Skenario 2 - Modal Tugaskan Ulang Teknisi](docs/screenshots/s2-reassign-modal.png)
+
 #### Skenario 3 - Stok Tidak Cukup (Rollback Atomik)
 
 `POST /api/laporan/:id/selesaikan` dengan `PartA` (1 unit) + `PartB` (5 unit, stok tersedia 1) ditolak HTTP `409`, stok kedua suku cadang kembali utuh (`partA: 8`, `partB: 1`):
@@ -342,6 +350,8 @@ SEMUA 8 SKENARIO VERIFIKASI LULUS!
   }
 }
 ```
+
+![Skenario 3 - Error 409 Stok Tidak Cukup](docs/screenshots/s3-stok-kurang-409.png)
 
 #### Skenario 4 - Idempotensi Berurutan & Paralel (`Promise.all`)
 
@@ -386,6 +396,8 @@ Permintaan berulang pada laporan `Selesai` ditolak `409`; dua permintaan paralel
 }
 ```
 
+![Skenario 6 - Error 409 Beban Teknisi Penuh](docs/screenshots/s6-kuota-penuh-409.png)
+
 #### Skenario 7 - Deteksi & Penandaan Duplikat
 
 `POST /api/laporan` di lokasi & kategori aktif yang sama memberi `potensi_duplikat: true`, lalu `POST /api/laporan/:id/duplikat` mengubah status menjadi `Duplikat`:
@@ -400,9 +412,11 @@ Permintaan berulang pada laporan `Selesai` ditolak `409`; dua permintaan paralel
 }
 ```
 
+![Skenario 7 - Peringatan Potensi Duplikat dan Aksi Tandai Duplikat](docs/screenshots/03-laporan-detail.png)
+
 #### Skenario 8 - Konsistensi Dashboard vs Daftar Laporan
 
-`GET /api/dashboard/ringkasan` identik dengan total query `GET /api/laporan`:
+`GET /api/dashboard/ringkasan` identik dengan total query `GET /api/laporan` (terlihat pada tangkapan layar [Dashboard](docs/screenshots/01-dashboard.png) dan [Daftar Laporan](docs/screenshots/02-laporan-list.png)):
 
 ```json
 {
