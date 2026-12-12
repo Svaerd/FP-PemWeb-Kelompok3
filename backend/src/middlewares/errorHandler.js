@@ -22,6 +22,14 @@ export function errorHandler(err, req, res, _next) {
     });
   }
 
+  // Prisma foreign key constraint violation (P2003 or Postgres 23001 RESTRICT)
+  if (err?.code === 'P2003' || err?.message?.includes('23001')) {
+    return res.status(409).json({
+      message: 'Data tidak dapat dihapus karena masih digunakan oleh data lain',
+      errors: {},
+    });
+  }
+
   // Prisma record not found
   if (err?.code === 'P2025') {
     return res.status(404).json({

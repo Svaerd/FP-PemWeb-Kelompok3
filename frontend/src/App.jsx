@@ -1,8 +1,12 @@
 import { BrowserRouter, Link, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext.jsx';
+import KategoriPage from './pages/KategoriPage.jsx';
+import LokasiPage from './pages/LokasiPage.jsx';
+import TeknisiPage from './pages/TeknisiPage.jsx';
+import SukuCadangPage from './pages/SukuCadangPage.jsx';
 
 function Navbar() {
-  const { users, activeUser, setActiveUser, loading } = useAuth();
+  const { users, activeUser, setActiveUser, loading, error } = useAuth();
 
   return (
     <header className="border-b border-slate-200 bg-white">
@@ -25,6 +29,8 @@ function Navbar() {
           <span className="text-slate-500">Peran aktif:</span>
           {loading ? (
             <span className="text-slate-400">Memuat...</span>
+          ) : error ? (
+            <span className="text-rose-600">Gagal memuat akun</span>
           ) : (
             <select
               aria-label="Pilih pengguna aktif"
@@ -71,10 +77,10 @@ export default function App() {
               <Route path="/laporan/baru" element={<PlaceholderPage title="Buat Laporan Baru" owner="Anggota 2" />} />
               <Route path="/laporan/:id" element={<PlaceholderPage title="Detail Laporan" owner="Anggota 2, 3 & 4" />} />
               <Route path="/laporan/:id/edit" element={<PlaceholderPage title="Edit Laporan" owner="Anggota 2" />} />
-              <Route path="/kategori" element={<PlaceholderPage title="Master Kategori" owner="Anggota 1" />} />
-              <Route path="/lokasi" element={<PlaceholderPage title="Master Lokasi" owner="Anggota 1" />} />
-              <Route path="/teknisi" element={<PlaceholderPage title="Master Teknisi" owner="Anggota 1" />} />
-              <Route path="/suku-cadang" element={<PlaceholderPage title="Master Suku Cadang" owner="Anggota 1" />} />
+              <Route path="/kategori" element={<KategoriPage />} />
+              <Route path="/lokasi" element={<LokasiPage />} />
+              <Route path="/teknisi" element={<TeknisiPage />} />
+              <Route path="/suku-cadang" element={<SukuCadangPage />} />
             </Routes>
           </main>
         </div>
