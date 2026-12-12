@@ -1,24 +1,24 @@
-const BASE =
-  'inline-flex items-center rounded-md px-2 py-0.5 text-xs font-medium whitespace-nowrap';
+const STATUS_OUTLINE =
+  'inline-flex items-center rounded-md border border-hairline px-2 py-0.5 text-xs font-medium whitespace-nowrap';
 
-const STATUS_CLASS = {
-  Dilaporkan: 'bg-accent-soft text-accent-ink',
-  Ditugaskan: 'bg-info-soft text-info',
-  Dikerjakan: 'bg-warning-soft text-warning',
-  Selesai: 'bg-success-soft text-success',
-  Ditolak: 'bg-danger-soft text-danger',
-  Duplikat: 'bg-dup-soft text-dup',
+const STATUS_TEXT = {
+  Dilaporkan: 'text-ink-secondary',
+  Ditugaskan: 'text-ink-secondary',
+  Dikerjakan: 'text-ink-secondary',
+  Selesai: 'text-teal-accent',
+  Ditolak: 'text-ink-muted',
+  Duplikat: 'text-ink-muted',
 };
 
-const PRIORITAS_CLASS = {
-  Tinggi: 'bg-danger-soft text-danger',
-  Sedang: 'bg-warning-soft text-warning',
-  Rendah: 'bg-subtle text-ink-secondary',
+const PRIORITAS_TEXT = {
+  Tinggi: 'text-danger',
+  Sedang: 'text-ink-secondary',
+  Rendah: 'text-ink-muted',
 };
 
 export function StatusBadge({ status }) {
   return (
-    <span className={`${BASE} ${STATUS_CLASS[status] || STATUS_CLASS.Dilaporkan}`}>
+    <span className={`${STATUS_OUTLINE} ${STATUS_TEXT[status] || 'text-ink-secondary'}`}>
       {status}
     </span>
   );
@@ -26,7 +26,7 @@ export function StatusBadge({ status }) {
 
 export function PrioritasBadge({ prioritas }) {
   return (
-    <span className={`${BASE} ${PRIORITAS_CLASS[prioritas] || PRIORITAS_CLASS.Rendah}`}>
+    <span className={`text-xs font-medium whitespace-nowrap ${PRIORITAS_TEXT[prioritas] || 'text-ink-muted'}`}>
       {prioritas}
     </span>
   );
@@ -34,7 +34,10 @@ export function PrioritasBadge({ prioritas }) {
 
 export function TerlambatBadge() {
   return (
-    <span className={`${BASE} bg-danger-soft text-danger`} title="Tenggat SLA sudah lewat">
+    <span
+      className="inline-flex items-center rounded-md bg-danger-soft px-2 py-0.5 text-xs font-medium text-danger whitespace-nowrap"
+      title="Tenggat SLA sudah lewat"
+    >
       Terlambat
     </span>
   );
@@ -43,7 +46,7 @@ export function TerlambatBadge() {
 export function DuplikatBadge() {
   return (
     <span
-      className={`${BASE} bg-dup-soft text-dup`}
+      className="inline-flex items-center rounded-md border border-hairline px-2 py-0.5 text-xs font-medium text-warning whitespace-nowrap"
       title="Ada laporan aktif lain di lokasi dan kategori yang sama"
     >
       Potensi duplikat

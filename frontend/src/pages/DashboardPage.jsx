@@ -236,15 +236,15 @@ export default function DashboardPage() {
               {perStatus.length === 0 ? (
                 <p className="mt-4 text-sm text-ink-muted">Belum ada data status.</p>
               ) : (
-                <div className="mt-4 space-y-3">
+                <div className="mt-4 space-y-3.5">
                   {perStatus.map((item) => {
                     const persen =
                       totalLaporan > 0 ? Math.round((item.jumlah / totalLaporan) * 100) : 0;
                     return (
-                      <div key={item.status} className="space-y-1.5">
-                        <div className="flex items-center justify-between text-sm">
-                          <StatusBadge status={item.status} />
-                          <span className="font-mono text-xs font-medium tabular-nums text-ink-secondary">
+                      <div key={item.status} className="space-y-1.5 text-sm">
+                        <div className="flex items-center justify-between">
+                          <span className="text-ink-secondary">{item.status}</span>
+                          <span className="font-mono text-xs font-medium tabular-nums text-ink">
                             {item.jumlah}
                           </span>
                         </div>
@@ -322,7 +322,7 @@ export default function DashboardPage() {
                         </span>
                         {lap.judul}
                       </Link>
-                      <div className="flex shrink-0 items-center gap-1.5">
+                      <div className="flex shrink-0 items-center gap-2.5">
                         <PrioritasBadge prioritas={lap.prioritas} />
                         <StatusBadge status={lap.status} />
                       </div>
