@@ -14,33 +14,30 @@ export function useMasterOptions() {
   const [error, setError] = useState(null);
 
   useEffect(() => {
-    if (!activeUser) return undefined;
-    let cancelled = false;
+    if (!activeUser) return;
 
-    async function load() {
+    async function loadOptions() {
       try {
         setLoading(true);
         setError(null);
+        // Dua request dijalankan bersamaan, lalu ditunggu keduanya selesai.
         const [kategoriData, lokasiData] = await Promise.all([
           apiFetch('/api/kategori'),
           apiFetch('/api/lokasi'),
         ]);
-        if (cancelled) return;
         setKategori(kategoriData);
         setLokasi(lokasiData);
       } catch (err) {
-        if (!cancelled) setError(err.message || 'Gagal memuat data master');
+        setError(err.message || 'Gagal memuat data master');
       } finally {
-        if (!cancelled) setLoading(false);
+        setLoading(false);
       }
     }
 
-    load();
-    return () => {
-      cancelled = true;
-    };
+    loadOptions();
   }, [activeUser?.id]);
 
+  // Daftar nama gedung tanpa duplikat (Set hanya menyimpan nilai unik), diurutkan A-Z.
   const gedungList = [...new Set(lokasi.map((l) => l.gedung))].sort();
 
   return { kategori, lokasi, gedungList, loading, error };

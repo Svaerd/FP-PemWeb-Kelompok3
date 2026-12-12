@@ -34,15 +34,13 @@ export default function LaporanFormPage() {
 
   // Mode edit: ambil data laporan untuk mengisi formulir.
   useEffect(() => {
-    if (!isEdit || !activeUser) return undefined;
-    let cancelled = false;
+    if (!isEdit || !activeUser) return;
 
-    async function load() {
+    async function loadLaporan() {
       try {
         setLoading(true);
         setLoadError(null);
         const data = await apiFetch(`/api/laporan/${id}`);
-        if (cancelled) return;
         setLaporan(data);
         setForm({
           judul: data.judul,
@@ -52,16 +50,13 @@ export default function LaporanFormPage() {
           lokasi_id: String(data.lokasi_id),
         });
       } catch (err) {
-        if (!cancelled) setLoadError(err.message);
+        setLoadError(err.message);
       } finally {
-        if (!cancelled) setLoading(false);
+        setLoading(false);
       }
     }
 
-    load();
-    return () => {
-      cancelled = true;
-    };
+    loadLaporan();
   }, [id, isEdit, activeUser?.id]);
 
   function handleChange(e) {

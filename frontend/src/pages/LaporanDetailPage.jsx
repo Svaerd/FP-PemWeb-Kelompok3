@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { apiFetch } from '../lib/api.js';
 import { useAuth } from '../context/AuthContext.jsx';
@@ -13,9 +13,9 @@ import {
 /**
  * Kerangka Detail Laporan (Anggota 2).
  * Slot integrasi Tahap 2 (kontrak props di AGENTS.md):
- *   - ActionPanel      (Anggota 3): { laporan, onSuccess: reload, onOpenCompleteModal }
+ *   - ActionPanel      (Anggota 3): { laporan, onSuccess: loadLaporan, onOpenCompleteModal }
  *   - StatusTimeline   (Anggota 3): { logs: laporan.log_status }
- *   - CompleteReportModal (Anggota 4): { isOpen, laporanId, onClose, onSuccess: reload }
+ *   - CompleteReportModal (Anggota 4): { isOpen, laporanId, onClose, onSuccess: loadLaporan }
  */
 export default function LaporanDetailPage() {
   const { id } = useParams();
@@ -30,30 +30,26 @@ export default function LaporanDetailPage() {
   const [actionError, setActionError] = useState(null);
   const [flash, setFlash] = useState(location.state?.flash || null);
 
-  // Dipakai ulang sebagai onSuccess oleh ActionPanel & CompleteReportModal.
-  const reload = useCallback(async ({ silent = false } = {}) => {
+  // Juga dipakai sebagai onSuccess oleh ActionPanel & CompleteReportModal:
+  // data diperbarui di tempat tanpa menampilkan "Memuat..." lagi.
+  async function loadLaporan() {
     try {
-      if (!silent) setLoading(true);
       setError(null);
       const data = await apiFetch(`/api/laporan/${id}`);
       setLaporan(data);
     } catch (err) {
       setError(err);
     } finally {
-      if (!silent) setLoading(false);
+      setLoading(false);
     }
-  }, [id]);
+  }
 
+  // Muat saat halaman dibuka, saat id di URL berubah, atau saat pengguna aktif diganti.
   useEffect(() => {
-    if (activeUser) reload();
-  }, [reload, activeUser?.id]);
-
-  // Pesan sukses dari halaman form cukup tampil sekali.
-  useEffect(() => {
-    if (location.state?.flash) {
-      navigate(location.pathname, { replace: true, state: null });
-    }
-  }, []);
+    if (!activeUser) return;
+    setLoading(true);
+    loadLaporan();
+  }, [id, activeUser?.id]);
 
   async function handleDelete() {
     if (!window.confirm(`Hapus laporan #${laporan.id} "${laporan.judul}"? Tindakan ini tidak dapat dibatalkan.`)) {
@@ -67,7 +63,7 @@ export default function LaporanDetailPage() {
     } catch (err) {
       setActionError(err.message);
       // Status mungkin sudah berubah (409), muat ulang agar tombol menyesuaikan.
-      reload({ silent: true });
+      loadLaporan();
     } finally {
       setDeleting(false);
     }
@@ -83,8 +79,8 @@ export default function LaporanDetailPage() {
         <p className="text-sm text-rose-700">{error.message}</p>
         <div className="mt-3 flex justify-center gap-3 text-sm">
           {error.status !== 404 && (
-            <button type="button" onClick={() => reload()} className="font-medium text-slate-700 hover:underline">
-              Coba lagi
+            <button type="button" onClick={loadLaporan} className="font-medium text-slate-700 hover:underline">
+              Coba Lagi
             </button>
           )}
           <Link to="/laporan" className="font-medium text-slate-700 hover:underline">Kembali ke daftar laporan</Link>
@@ -227,11 +223,11 @@ export default function LaporanDetailPage() {
         <div className="space-y-4">
           {/*
             Slot Tahap 2:
-            <ActionPanel laporan={laporan} onSuccess={() => reload({ silent: true })}
+            <ActionPanel laporan={laporan} onSuccess={loadLaporan}
                          onOpenCompleteModal={() => setCompleteOpen(true)} />   (Anggota 3)
             <CompleteReportModal isOpen={completeOpen} laporanId={laporan.id}
                                  onClose={() => setCompleteOpen(false)}
-                                 onSuccess={() => reload({ silent: true })} />    (Anggota 4)
+                                 onSuccess={loadLaporan} />    (Anggota 4)
           */}
           <IntegrationSlot
             title="Aksi"
