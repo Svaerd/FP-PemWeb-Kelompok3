@@ -20,7 +20,7 @@ import {
 const LIMIT_OPTIONS = [10, 20, 50];
 
 const selectClass =
-  'rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-sm text-[#0F172A] focus:border-[#0165B9] focus:outline-none focus:ring-2 focus:ring-[#0165B9]/30 dark:border-[#232933] dark:bg-[#090B0E] dark:text-[#F1F5F9]';
+  'rounded-xl border-0 bg-slate-900/[0.03] px-3 py-2 text-sm text-[#0F172A] ring-1 ring-slate-900/[0.08] transition-all focus:outline-none focus:ring-2 focus:ring-[#0165B9] dark:bg-[#0B0D10] dark:text-[#F1F5F9] dark:ring-white/[0.08]';
 
 export default function LaporanListPage() {
   const { activeUser } = useAuth();
@@ -97,26 +97,26 @@ export default function LaporanListPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="animate-fade-up space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-[#0F172A] dark:text-[#F1F5F9]">
+          <h1 className="text-2xl font-bold tracking-tight text-[#0F172A] dark:text-white">
             Daftar Laporan
           </h1>
-          <p className="mt-1 text-sm text-[#475569] dark:text-[#94A3B8]">
+          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
             Pantau laporan kerusakan fasilitas kampus beserta status dan tenggat SLA.
           </p>
         </div>
         <Link
           to="/laporan/baru"
-          className="rounded-lg bg-[#0165B9] px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-[#0277D4] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0165B9]"
+          className="rounded-full bg-[#0165B9] px-5 py-2.5 text-sm font-medium text-white transition-all duration-200 hover:bg-[#0277D4] active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0165B9]"
         >
           + Buat Laporan
         </Link>
       </div>
 
       {flash && (
-        <div className="flex items-start justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/10 dark:text-emerald-300">
+        <div className="flex items-start justify-between gap-3 rounded-2xl bg-emerald-500/10 px-4 py-3 text-sm text-emerald-700 ring-1 ring-emerald-500/25 dark:text-emerald-300">
           <span>{flash}</span>
           <button type="button" onClick={() => setFlash(null)} className="font-medium hover:underline">
             Tutup
@@ -124,14 +124,14 @@ export default function LaporanListPage() {
         </div>
       )}
 
-      <section className="space-y-3 rounded-xl border border-[#E2E8F0] bg-white p-4 dark:border-[#232933] dark:bg-[#13171D]">
+      <section className="surface-card space-y-3 p-5">
         <input
           type="search"
           value={searchText}
           onChange={(e) => setSearchText(e.target.value)}
           placeholder="Cari judul atau deskripsi laporan..."
           aria-label="Cari laporan"
-          className="w-full rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3.5 py-2 text-sm text-[#0F172A] placeholder:text-[#64748B] focus:border-[#0165B9] focus:outline-none focus:ring-2 focus:ring-[#0165B9]/30 dark:border-[#232933] dark:bg-[#090B0E] dark:text-[#F1F5F9]"
+          className="field-input w-full"
         />
 
         <div className="flex flex-wrap items-center gap-2">
@@ -214,11 +214,11 @@ export default function LaporanListPage() {
         )}
       </section>
 
-      <section className="overflow-hidden rounded-xl border border-[#E2E8F0] bg-white dark:border-[#232933] dark:bg-[#13171D]">
+      <section className="surface-card overflow-hidden">
         {loading ? (
           <div className="space-y-3 p-5">
             {[1, 2, 3, 4].map((n) => (
-              <div key={n} className="h-12 animate-pulse rounded-lg bg-slate-200 dark:bg-[#1C212A]" />
+              <div key={n} className="h-14 animate-pulse rounded-xl bg-slate-200 dark:bg-[#1C212A]" />
             ))}
           </div>
         ) : error ? (
@@ -234,14 +234,14 @@ export default function LaporanListPage() {
             <button
               type="button"
               onClick={loadLaporan}
-              className="rounded-lg border border-[#E2E8F0] px-3.5 py-2 text-sm font-medium text-[#0F172A] hover:bg-slate-50 dark:border-[#232933] dark:text-[#F1F5F9] dark:hover:bg-[#1C212A]"
+              className="rounded-full bg-slate-900/[0.05] px-4 py-2 text-sm font-medium text-[#0F172A] hover:bg-slate-900/[0.08] dark:bg-white/[0.06] dark:text-white dark:hover:bg-white/[0.1]"
             >
               Coba Lagi
             </button>
           </div>
         ) : laporan.length === 0 ? (
-          <div className="p-10 text-center">
-            <p className="text-sm text-[#64748B] dark:text-[#94A3B8]">
+          <div className="p-12 text-center">
+            <p className="text-sm text-slate-500 dark:text-slate-400">
               {adaFilter ? 'Tidak ada laporan yang cocok dengan filter.' : 'Belum ada laporan.'}
             </p>
             {adaFilter ? (
@@ -255,7 +255,7 @@ export default function LaporanListPage() {
             ) : (
               <Link
                 to="/laporan/baru"
-                className="mt-3 inline-block rounded-lg bg-[#0165B9] px-4 py-2 text-sm font-medium text-white hover:bg-[#0277D4]"
+                className="mt-4 inline-block rounded-full bg-[#0165B9] px-5 py-2 text-sm font-medium text-white hover:bg-[#0277D4]"
               >
                 Buat Laporan Pertama
               </Link>
@@ -263,43 +263,43 @@ export default function LaporanListPage() {
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="min-w-full divide-y divide-[#E2E8F0] text-sm dark:divide-[#232933]">
-              <thead className="bg-[#F8FAFC] dark:bg-[#1C212A]/60">
+            <table className="min-w-full divide-y divide-slate-900/[0.05] text-sm dark:divide-white/[0.05]">
+              <thead className="bg-slate-900/[0.02] dark:bg-white/[0.02]">
                 <tr>
-                  <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-[#475569] dark:text-[#94A3B8]">
+                  <th className="px-5 py-3.5 text-left text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                     Laporan
                   </th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-[#475569] dark:text-[#94A3B8]">
+                  <th className="px-5 py-3.5 text-left text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                     Lokasi
                   </th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-[#475569] dark:text-[#94A3B8]">
+                  <th className="px-5 py-3.5 text-left text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                     Prioritas
                   </th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-[#475569] dark:text-[#94A3B8]">
+                  <th className="px-5 py-3.5 text-left text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                     Status
                   </th>
-                  <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-[#475569] dark:text-[#94A3B8]">
+                  <th className="px-5 py-3.5 text-left text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                     Tenggat
                   </th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E2E8F0] dark:divide-[#232933]">
+              <tbody className="divide-y divide-slate-900/[0.05] dark:divide-white/[0.05]">
                 {laporan.map((l) => (
                   <tr
                     key={l.id}
-                    className="transition-colors hover:bg-[#F8FAFC] dark:hover:bg-[#1C212A]"
+                    className="transition-colors hover:bg-slate-900/[0.02] dark:hover:bg-white/[0.03]"
                   >
-                    <td className="px-4 py-3.5">
+                    <td className="px-5 py-4">
                       <Link
                         to={`/laporan/${l.id}`}
-                        className="font-medium text-[#0F172A] hover:text-[#0165B9] dark:text-[#F1F5F9] dark:hover:text-sky-400"
+                        className="font-medium text-[#0F172A] transition-colors hover:text-[#0165B9] dark:text-slate-100 dark:hover:text-sky-400"
                       >
-                        <span className="mr-1.5 font-mono text-xs text-[#64748B] dark:text-[#94A3B8]">
+                        <span className="mr-2 rounded-md bg-slate-900/[0.04] px-1.5 py-0.5 font-mono text-xs text-slate-500 dark:bg-white/[0.06] dark:text-slate-400">
                           #{l.id}
                         </span>
                         {l.judul}
                       </Link>
-                      <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-[#64748B] dark:text-[#94A3B8]">
+                      <div className="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
                         <span>{l.kategori?.nama}</span>
                         <span>·</span>
                         <span>{l.pelapor?.nama}</span>
@@ -308,18 +308,18 @@ export default function LaporanListPage() {
                         {l.potensi_duplikat && <DuplikatBadge />}
                       </div>
                     </td>
-                    <td className="px-4 py-3.5 text-[#475569] dark:text-[#94A3B8]">
+                    <td className="px-5 py-4 text-slate-600 dark:text-slate-300">
                       {formatLokasi(l.lokasi)}
                     </td>
-                    <td className="px-4 py-3.5">
+                    <td className="px-5 py-4">
                       <PrioritasBadge prioritas={l.prioritas} />
                     </td>
-                    <td className="px-4 py-3.5">
+                    <td className="px-5 py-4">
                       <StatusBadge status={l.status} />
                     </td>
-                    <td className="px-4 py-3.5">
+                    <td className="px-5 py-4">
                       <div className="flex flex-col items-start gap-1">
-                        <span className="font-mono text-xs text-[#475569] dark:text-[#94A3B8]">
+                        <span className="font-mono text-xs text-slate-500 dark:text-slate-400">
                           {formatTanggal(l.tenggat)}
                         </span>
                         {l.terlambat && <TerlambatBadge />}

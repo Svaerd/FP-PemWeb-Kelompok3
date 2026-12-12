@@ -14,10 +14,8 @@ const EMPTY_FORM = {
 };
 
 const inputClass = (hasError) =>
-  `mt-1.5 w-full rounded-lg border px-3.5 py-2 text-sm text-[#0F172A] placeholder:text-[#64748B] focus:border-[#0165B9] focus:outline-none focus:ring-2 focus:ring-[#0165B9]/30 dark:text-[#F1F5F9] ${
-    hasError
-      ? 'border-rose-400 bg-rose-50 dark:border-rose-500/50 dark:bg-rose-500/10'
-      : 'border-[#E2E8F0] bg-[#F8FAFC] dark:border-[#232933] dark:bg-[#090B0E]'
+  `field-input mt-1.5 w-full ${
+    hasError ? 'ring-rose-500/60 bg-rose-500/5 dark:ring-rose-500/50 dark:bg-rose-500/10' : ''
   }`;
 
 /** Satu komponen untuk /laporan/baru (buat) dan /laporan/:id/edit (ubah). */
@@ -152,18 +150,18 @@ export default function LaporanFormPage() {
   }
 
   return (
-    <div className="mx-auto max-w-2xl space-y-6">
+    <div className="animate-fade-up mx-auto max-w-2xl space-y-6">
       <div>
         <Link
           to={backTo}
-          className="text-sm font-medium text-[#475569] hover:text-[#0165B9] dark:text-[#94A3B8] dark:hover:text-sky-400"
+          className="text-sm font-medium text-slate-500 hover:text-[#0165B9] dark:text-slate-400 dark:hover:text-sky-400"
         >
           &larr; Kembali
         </Link>
-        <h1 className="mt-1.5 text-2xl font-bold tracking-tight text-[#0F172A] dark:text-[#F1F5F9]">
+        <h1 className="mt-1.5 text-2xl font-bold tracking-tight text-[#0F172A] dark:text-white">
           {title}
         </h1>
-        <p className="mt-1 text-sm text-[#475569] dark:text-[#94A3B8]">
+        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
           Tenggat penanganan dihitung otomatis dari prioritas saat laporan dibuat.
         </p>
       </div>
@@ -171,19 +169,19 @@ export default function LaporanFormPage() {
       <form
         onSubmit={handleSubmit}
         noValidate
-        className="space-y-4 rounded-xl border border-[#E2E8F0] bg-white p-6 dark:border-[#232933] dark:bg-[#13171D]"
+        className="surface-card space-y-5 p-6 sm:p-7"
       >
         {submitError && (
           <div
             role="alert"
-            className="rounded-lg border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800 dark:border-rose-500/30 dark:bg-rose-500/10 dark:text-rose-300"
+            className="rounded-xl bg-rose-500/10 px-4 py-3 text-sm text-rose-700 ring-1 ring-rose-500/20 dark:text-rose-300"
           >
             {submitError}
           </div>
         )}
 
         {master.error && (
-          <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-300">
+          <div className="rounded-xl bg-amber-500/10 px-4 py-3 text-sm text-amber-800 ring-1 ring-amber-500/25 dark:text-amber-300">
             Pilihan kategori dan lokasi gagal dimuat: {master.error}
           </div>
         )}
@@ -248,20 +246,20 @@ export default function LaporanFormPage() {
         </div>
 
         <fieldset>
-          <legend className="block text-sm font-medium text-[#0F172A] dark:text-[#F1F5F9]">
+          <legend className="block text-sm font-medium text-[#0F172A] dark:text-slate-100">
             Prioritas
           </legend>
           <div className="mt-1.5 grid gap-2.5 sm:grid-cols-3">
             {PRIORITAS_OPTIONS.map((p) => (
               <label
                 key={p}
-                className={`flex cursor-pointer flex-col rounded-lg border px-3.5 py-2.5 text-sm transition-colors ${
+                className={`flex cursor-pointer flex-col rounded-xl px-3.5 py-3 text-sm ring-1 transition-all ${
                   form.prioritas === p
-                    ? 'border-[#0165B9] bg-sky-50/70 dark:border-sky-500/50 dark:bg-[#0B3B60]/40'
-                    : 'border-[#E2E8F0] bg-[#F8FAFC] hover:bg-slate-100 dark:border-[#232933] dark:bg-[#090B0E] dark:hover:bg-[#1C212A]'
+                    ? 'bg-[#0165B9]/10 ring-[#0165B9] dark:bg-[#0B3B60]/50 dark:ring-sky-400/50'
+                    : 'bg-slate-900/[0.02] ring-slate-900/[0.08] hover:bg-slate-900/[0.04] dark:bg-[#0B0D10] dark:ring-white/[0.08] dark:hover:bg-white/[0.04]'
                 }`}
               >
-                <span className="flex items-center gap-2 font-medium text-[#0F172A] dark:text-[#F1F5F9]">
+                <span className="flex items-center gap-2 font-medium text-[#0F172A] dark:text-slate-100">
                   <input
                     type="radio"
                     name="prioritas"
@@ -272,7 +270,7 @@ export default function LaporanFormPage() {
                   />
                   {p}
                 </span>
-                <span className="mt-0.5 font-mono text-xs text-[#64748B] dark:text-[#94A3B8]">
+                <span className="mt-0.5 font-mono text-xs text-slate-500 dark:text-slate-400">
                   Tenggat {SLA_LABEL[p]}
                 </span>
               </label>
@@ -283,17 +281,17 @@ export default function LaporanFormPage() {
           )}
         </fieldset>
 
-        <div className="flex justify-end gap-2 border-t border-[#E2E8F0] pt-4 dark:border-[#232933]">
+        <div className="flex justify-end gap-2.5 border-t border-slate-900/[0.06] pt-4 dark:border-white/[0.06]">
           <Link
             to={backTo}
-            className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-2 text-sm font-medium text-[#0F172A] hover:bg-slate-100 dark:border-[#232933] dark:bg-[#1C212A] dark:text-[#F1F5F9] dark:hover:bg-[#232933]"
+            className="rounded-full bg-slate-900/[0.05] px-4 py-2 text-sm font-medium text-[#0F172A] transition-colors hover:bg-slate-900/[0.09] dark:bg-white/[0.06] dark:text-slate-200 dark:hover:bg-white/[0.1]"
           >
             Batal
           </Link>
           <button
             type="submit"
             disabled={submitting}
-            className="rounded-lg bg-[#0165B9] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#0277D4] disabled:opacity-50"
+            className="rounded-full bg-[#0165B9] px-5 py-2 text-sm font-medium text-white transition-all hover:bg-[#0277D4] active:scale-[0.98] disabled:opacity-50"
           >
             {submitting ? 'Menyimpan...' : isEdit ? 'Simpan Perubahan' : 'Kirim Laporan'}
           </button>

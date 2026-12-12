@@ -16,17 +16,17 @@ export default function StatusTimeline({ logs }) {
     : [];
 
   return (
-    <section className="rounded-xl border border-[#E2E8F0] bg-white p-5 dark:border-[#232933] dark:bg-[#13171D]">
-      <h2 className="text-base font-semibold text-[#0F172A] dark:text-[#F1F5F9]">
+    <section className="surface-card p-6">
+      <h2 className="text-[15px] font-semibold text-[#0F172A] dark:text-white">
         Linimasa Status
       </h2>
-      <p className="mt-1 text-xs text-[#64748B] dark:text-[#94A3B8]">
+      <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
         Jejak audit setiap perubahan status laporan.
       </p>
 
       {items.length === 0 ? (
-        <div className="mt-4 rounded-lg border border-dashed border-[#E2E8F0] p-6 text-center dark:border-[#232933]">
-          <p className="text-sm text-[#64748B] dark:text-[#94A3B8]">
+        <div className="mt-4 rounded-xl bg-slate-900/[0.025] p-6 text-center dark:bg-white/[0.03]">
+          <p className="text-sm text-slate-500 dark:text-slate-400">
             Belum ada riwayat perubahan status.
           </p>
         </div>
@@ -38,14 +38,14 @@ export default function StatusTimeline({ logs }) {
               <li key={log.id ?? index} className="relative flex gap-4 pb-6 last:pb-0">
                 <div className="flex flex-col items-center">
                   <span
-                    className={`mt-1 flex h-3 w-3 shrink-0 rounded-full ring-4 ring-white dark:ring-[#13171D] ${
+                    className={`mt-1 flex h-3 w-3 shrink-0 rounded-full ring-4 ring-white dark:ring-[#14171D] ${
                       STATUS_DOT[log.status_baru] || 'bg-slate-400'
                     }`}
                     aria-hidden="true"
                   />
                   {!isLast && (
                     <span
-                      className="mt-1 w-px flex-1 bg-[#E2E8F0] dark:bg-[#232933]"
+                      className="mt-1 w-px flex-1 bg-slate-900/[0.08] dark:bg-white/[0.08]"
                       aria-hidden="true"
                     />
                   )}
@@ -57,7 +57,7 @@ export default function StatusTimeline({ logs }) {
                       <>
                         <StatusBadge status={log.status_lama} />
                         <svg
-                          className="h-3.5 w-3.5 text-[#64748B] dark:text-[#94A3B8]"
+                          className="h-3.5 w-3.5 text-slate-400"
                           viewBox="0 0 20 20"
                           fill="none"
                           stroke="currentColor"
@@ -70,7 +70,7 @@ export default function StatusTimeline({ logs }) {
                       </>
                     ) : (
                       <>
-                        <span className="text-xs font-medium text-[#64748B] dark:text-[#94A3B8]">
+                        <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
                           Laporan dibuat
                         </span>
                         <StatusBadge status={log.status_baru} />
@@ -78,17 +78,17 @@ export default function StatusTimeline({ logs }) {
                     )}
                   </div>
 
-                  <p className="mt-1.5 text-xs text-[#64748B] dark:text-[#94A3B8]">
+                  <p className="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
                     <span className="font-mono">{formatWaktu(log.waktu)}</span>
                     {log.aktor?.nama ? (
                       <>
                         <span className="mx-1.5 opacity-50">•</span>
                         oleh{' '}
-                        <span className="font-medium text-[#0F172A] dark:text-[#F1F5F9]">
+                        <span className="font-medium text-[#0F172A] dark:text-slate-100">
                           {log.aktor.nama}
                         </span>
                         {log.aktor.role ? (
-                          <span className="ml-1 font-mono text-[11px] opacity-80">
+                          <span className="ml-1 font-mono text-[11px] opacity-75">
                             ({log.aktor.role})
                           </span>
                         ) : null}
@@ -97,7 +97,7 @@ export default function StatusTimeline({ logs }) {
                   </p>
 
                   {log.catatan ? (
-                    <p className="mt-2 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 text-sm text-[#475569] dark:border-[#232933] dark:bg-[#1C212A]/60 dark:text-[#94A3B8]">
+                    <p className="mt-2 rounded-xl bg-slate-900/[0.03] px-3.5 py-2.5 text-sm text-slate-600 dark:bg-white/[0.03] dark:text-slate-300">
                       {log.catatan}
                     </p>
                   ) : null}
