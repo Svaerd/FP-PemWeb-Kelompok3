@@ -9,13 +9,12 @@ import {
   StatusBadge,
   TerlambatBadge,
 } from '../components/laporan/LaporanBadges.jsx';
+import ActionPanel from '../components/ActionPanel.jsx';
+import StatusTimeline from '../components/StatusTimeline.jsx';
+import CompleteReportModal from '../components/CompleteReportModal.jsx';
 
 /**
- * Kerangka Detail Laporan (Anggota 2).
- * Slot integrasi Tahap 2 (kontrak props di AGENTS.md):
- *   - ActionPanel      (Anggota 3): { laporan, onSuccess: loadLaporan, onOpenCompleteModal }
- *   - StatusTimeline   (Anggota 3): { logs: laporan.log_status }
- *   - CompleteReportModal (Anggota 4): { isOpen, laporanId, onClose, onSuccess: loadLaporan }
+ * Halaman Detail Laporan beserta komponen ActionPanel, StatusTimeline, dan CompleteReportModal.
  */
 export default function LaporanDetailPage() {
   const { id } = useParams();
@@ -29,6 +28,7 @@ export default function LaporanDetailPage() {
   const [deleting, setDeleting] = useState(false);
   const [actionError, setActionError] = useState(null);
   const [flash, setFlash] = useState(location.state?.flash || null);
+  const [completeOpen, setCompleteOpen] = useState(false);
 
   // Juga dipakai sebagai onSuccess oleh ActionPanel & CompleteReportModal:
   // data diperbarui di tempat tanpa menampilkan "Memuat..." lagi.
@@ -212,27 +212,20 @@ export default function LaporanDetailPage() {
             )}
           </section>
 
-          {/* Slot Tahap 2: <StatusTimeline logs={laporan.log_status} /> (Anggota 3) */}
-          <IntegrationSlot
-            title="Linimasa Status"
-            owner="StatusTimeline, Anggota 3"
-            note={`${laporan.log_status.length} entri riwayat status siap ditampilkan.`}
-          />
+          <StatusTimeline logs={laporan.log_status} />
         </div>
 
         <div className="space-y-4">
-          {/*
-            Slot Tahap 2:
-            <ActionPanel laporan={laporan} onSuccess={loadLaporan}
-                         onOpenCompleteModal={() => setCompleteOpen(true)} />   (Anggota 3)
-            <CompleteReportModal isOpen={completeOpen} laporanId={laporan.id}
-                                 onClose={() => setCompleteOpen(false)}
-                                 onSuccess={loadLaporan} />    (Anggota 4)
-          */}
-          <IntegrationSlot
-            title="Aksi"
-            owner="ActionPanel (Anggota 3) & CompleteReportModal (Anggota 4)"
-            note="Tombol tugaskan, kerjakan, selesaikan, tolak, dan tandai duplikat muncul di sini sesuai peran dan status."
+          <ActionPanel
+            laporan={laporan}
+            onSuccess={loadLaporan}
+            onOpenCompleteModal={() => setCompleteOpen(true)}
+          />
+          <CompleteReportModal
+            isOpen={completeOpen}
+            laporanId={laporan.id}
+            onClose={() => setCompleteOpen(false)}
+            onSuccess={loadLaporan}
           />
         </div>
       </div>
@@ -246,15 +239,5 @@ function Info({ label, value, highlight = false }) {
       <dt className="text-xs text-slate-500">{label}</dt>
       <dd className={`mt-0.5 font-medium ${highlight ? 'text-rose-600' : 'text-slate-800'}`}>{value || '-'}</dd>
     </div>
-  );
-}
-
-function IntegrationSlot({ title, owner, note }) {
-  return (
-    <section className="rounded-lg border border-dashed border-slate-300 bg-white p-5">
-      <h2 className="text-sm font-semibold text-slate-900">{title}</h2>
-      <p className="mt-1 text-xs text-slate-500">Diisi oleh {owner} saat integrasi Tahap 2.</p>
-      <p className="mt-2 text-sm text-slate-600">{note}</p>
-    </section>
   );
 }

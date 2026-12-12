@@ -71,7 +71,7 @@ export default function ActionPanel({ laporan, onSuccess, onOpenCompleteModal })
     setFeedback(null);
     if (action === 'tugaskan') {
       setSelectedTeknisi('');
-      if (teknisiList === null) loadTeknisi();
+      loadTeknisi();
     }
   }
 
