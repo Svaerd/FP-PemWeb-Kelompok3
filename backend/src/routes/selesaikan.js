@@ -85,7 +85,16 @@ router.post(
           );
         }
 
-        // 3. Kurangi stok secara atomik + catat pemakaian
+        // 3. Kunci & ubah status secara atomik (mencegah race condition paralel)
+        const locked = await tx.laporan.updateMany({
+          where: { id: laporanId, status: 'Dikerjakan' },
+          data: { status: 'Selesai', waktu_selesai: new Date() },
+        });
+        if (locked.count === 0) {
+          throw new AppError(409, 'Laporan sudah diselesaikan atau status berubah');
+        }
+
+        // 4. Kurangi stok secara atomik + catat pemakaian
         for (const item of items) {
           const updated = await tx.sukuCadang.updateMany({
             where: {
@@ -123,37 +132,30 @@ router.post(
           });
         }
 
-              // 4. Nonaktifkan penugasan aktif agar kuota teknisi kembali tersedia
-      await tx.penugasan.updateMany({
-        where: { laporan_id: laporanId, aktif: true },
-        data: { aktif: false },
-      });
+        // 5. Nonaktifkan penugasan aktif agar kuota teknisi kembali tersedia
+        await tx.penugasan.updateMany({
+          where: { laporan_id: laporanId, aktif: true },
+          data: { aktif: false },
+        });
 
-      // 5. Catat LogStatus sebelum membaca ulang laporan
-      await tx.logStatus.create({
-        data: {
-          laporan_id: laporanId,
-          status_lama: 'Dikerjakan',
-          status_baru: 'Selesai',
-          aktor_id: req.user.id,
-          catatan,
-        },
-      });
+        // 6. Catat LogStatus sebelum membaca ulang laporan
+        await tx.logStatus.create({
+          data: {
+            laporan_id: laporanId,
+            status_lama: 'Dikerjakan',
+            status_baru: 'Selesai',
+            aktor_id: req.user.id,
+            catatan,
+          },
+        });
 
-      // 6. Update status laporan -> Selesai & isi waktu_selesai (sekalian ambil log_status terbaru)
-      const updatedLaporan = await tx.laporan.update({
-        where: { id: laporanId },
-        data: {
-          status: 'Selesai',
-          waktu_selesai: new Date(),
-        },
-        include: {
-          pemakaian_suku_cadang: { include: { suku_cadang: true } },
-          log_status: { orderBy: { waktu: 'asc' } },
-        },
-      });
-
-        return updatedLaporan;
+        return tx.laporan.findUnique({
+          where: { id: laporanId },
+          include: {
+            pemakaian_suku_cadang: { include: { suku_cadang: true } },
+            log_status: { orderBy: { waktu: 'asc' } },
+          },
+        });
       });
 
       res.json(hasil);
