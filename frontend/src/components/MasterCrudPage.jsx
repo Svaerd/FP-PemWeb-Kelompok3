@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { apiFetch } from '../lib/api.js';
+import { apiFetch, getCached } from '../lib/api.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { IconClose, IconPlus, IconSearch } from './Icons.jsx';
 import ConfirmDialog from './ConfirmDialog.jsx';
@@ -16,8 +16,8 @@ export default function MasterCrudPage({
   const { activeUser } = useAuth();
   const isAdmin = activeUser?.role === 'ADMIN';
 
-  const [items, setItems] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [items, setItems] = useState(() => getCached(endpoint) || []);
+  const [loading, setLoading] = useState(() => !getCached(endpoint));
   const [loadError, setLoadError] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -46,13 +46,19 @@ export default function MasterCrudPage({
   }
 
   async function fetchItems() {
-    try {
+    const cached = getCached(endpoint);
+    if (cached) {
+      setItems(Array.isArray(cached) ? cached : []);
+      setLoading(false);
+    } else {
       setLoading(true);
+    }
+    try {
       setLoadError(null);
       const data = await apiFetch(endpoint);
       setItems(Array.isArray(data) ? data : []);
     } catch (err) {
-      setLoadError(err.message || 'Gagal memuat data');
+      if (!cached) setLoadError(err.message || 'Gagal memuat data');
     } finally {
       setLoading(false);
     }

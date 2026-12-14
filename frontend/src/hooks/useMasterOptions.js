@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { apiFetch } from '../lib/api.js';
+import { apiFetch, getCached } from '../lib/api.js';
 import { useAuth } from '../context/AuthContext.jsx';
 
 /**
@@ -8,19 +8,29 @@ import { useAuth } from '../context/AuthContext.jsx';
  */
 export function useMasterOptions() {
   const { activeUser } = useAuth();
-  const [kategori, setKategori] = useState([]);
-  const [lokasi, setLokasi] = useState([]);
-  const [loading, setLoading] = useState(true);
+  const [kategori, setKategori] = useState(() => getCached('/api/kategori') || []);
+  const [lokasi, setLokasi] = useState(() => getCached('/api/lokasi') || []);
+  const [loading, setLoading] = useState(
+    () => !(getCached('/api/kategori') && getCached('/api/lokasi'))
+  );
   const [error, setError] = useState(null);
 
   useEffect(() => {
     if (!activeUser) return;
 
     async function loadOptions() {
-      try {
+      const cachedKat = getCached('/api/kategori');
+      const cachedLok = getCached('/api/lokasi');
+      if (cachedKat && cachedLok) {
+        setKategori(cachedKat);
+        setLokasi(cachedLok);
+        setLoading(false);
+      } else {
         setLoading(true);
+      }
+
+      try {
         setError(null);
-        // Dua request dijalankan bersamaan, lalu ditunggu keduanya selesai.
         const [kategoriData, lokasiData] = await Promise.all([
           apiFetch('/api/kategori'),
           apiFetch('/api/lokasi'),
@@ -28,7 +38,9 @@ export function useMasterOptions() {
         setKategori(kategoriData);
         setLokasi(lokasiData);
       } catch (err) {
-        setError(err.message || 'Gagal memuat data master');
+        if (!(cachedKat && cachedLok)) {
+          setError(err.message || 'Gagal memuat data master');
+        }
       } finally {
         setLoading(false);
       }
@@ -37,7 +49,6 @@ export function useMasterOptions() {
     loadOptions();
   }, [activeUser?.id]);
 
-  // Daftar nama gedung tanpa duplikat (Set hanya menyimpan nilai unik), diurutkan A-Z.
   const gedungList = [...new Set(lokasi.map((l) => l.gedung))].sort();
 
   return { kategori, lokasi, gedungList, loading, error };

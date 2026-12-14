@@ -1,4 +1,5 @@
 const STORAGE_KEY = 'cfc_active_user';
+const getCache = new Map();
 
 export function getStoredUser() {
   try {
@@ -17,6 +18,19 @@ export function setStoredUser(user) {
   }
 }
 
+function cacheKey(path) {
+  const userId = getStoredUser()?.id ?? 'anon';
+  return `${userId}:${path}`;
+}
+
+export function getCached(path) {
+  return getCache.get(cacheKey(path)) ?? null;
+}
+
+export function clearApiCache() {
+  getCache.clear();
+}
+
 export class ApiError extends Error {
   constructor(status, message, errors = {}) {
     super(message);
@@ -27,6 +41,7 @@ export class ApiError extends Error {
 
 export async function apiFetch(path, options = {}) {
   const activeUser = getStoredUser();
+  const method = (options.method || 'GET').toUpperCase();
   const headers = {
     'Content-Type': 'application/json',
     ...options.headers,
@@ -52,6 +67,12 @@ export async function apiFetch(path, options = {}) {
       payload.message || `Request gagal (${res.status})`,
       payload.errors || {}
     );
+  }
+
+  if (method === 'GET') {
+    getCache.set(cacheKey(path), payload);
+  } else {
+    getCache.clear();
   }
 
   return payload;

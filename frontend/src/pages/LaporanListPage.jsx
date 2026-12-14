@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
-import { apiFetch } from '../lib/api.js';
+import { apiFetch, getCached } from '../lib/api.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useMasterOptions } from '../hooks/useMasterOptions.js';
 import {
@@ -43,22 +43,30 @@ export default function LaporanListPage() {
   const extraFilterCount = [filter.prioritas, filter.kategori, filter.gedung].filter(Boolean).length;
   const [showMoreFilters, setShowMoreFilters] = useState(extraFilterCount > 0);
 
+  const queryPath = `/api/laporan?${searchParams.toString()}`;
   const [searchText, setSearchText] = useState(filter.search);
-  const [laporan, setLaporan] = useState([]);
-  const [meta, setMeta] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [laporan, setLaporan] = useState(() => getCached(queryPath)?.data || []);
+  const [meta, setMeta] = useState(() => getCached(queryPath)?.meta || null);
+  const [loading, setLoading] = useState(() => !getCached(queryPath));
   const [error, setError] = useState(null);
   const [flash, setFlash] = useState(location.state?.flash || null);
 
   async function loadLaporan() {
-    try {
+    const cached = getCached(queryPath);
+    if (cached) {
+      setLaporan(cached.data);
+      setMeta(cached.meta);
+      setLoading(false);
+    } else {
       setLoading(true);
+    }
+    try {
       setError(null);
-      const result = await apiFetch(`/api/laporan?${searchParams.toString()}`);
+      const result = await apiFetch(queryPath);
       setLaporan(result.data);
       setMeta(result.meta);
     } catch (err) {
-      setError(err);
+      if (!cached) setError(err);
     } finally {
       setLoading(false);
     }

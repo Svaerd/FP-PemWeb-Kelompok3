@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext.jsx';
-import { apiFetch } from '../lib/api.js';
+import { apiFetch, getCached } from '../lib/api.js';
 import { STATUS_OPTIONS } from '../lib/laporan.js';
 import { IconArrowRight, IconPlus, IconRefresh } from '../components/Icons.jsx';
 import { PrioritasBadge, StatusBadge } from '../components/laporan/LaporanBadges.jsx';
@@ -48,8 +48,8 @@ function getQuickActions(role) {
 
 export default function DashboardPage() {
   const { activeUser } = useAuth();
-  const [data, setData] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [data, setData] = useState(() => getCached('/api/dashboard/ringkasan'));
+  const [loading, setLoading] = useState(() => !getCached('/api/dashboard/ringkasan'));
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState(null);
   const [lastUpdated, setLastUpdated] = useState(null);
@@ -76,8 +76,13 @@ export default function DashboardPage() {
     let cancelled = false;
 
     async function loadInitial() {
+      const cached = getCached('/api/dashboard/ringkasan');
+      if (cached && !cancelled) {
+        setData(cached);
+        setLoading(false);
+      }
       if (!cancelled) {
-        await fetchRingkasan(true);
+        await fetchRingkasan(!cached);
       }
     }
 

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
-import { apiFetch } from '../lib/api.js';
+import { apiFetch, getCached } from '../lib/api.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { bisaUbahLaporan, formatLokasi, formatTanggal } from '../lib/laporan.js';
 import { IconCheck, IconChevronLeft } from '../components/Icons.jsx';
@@ -81,8 +81,9 @@ export default function LaporanDetailPage() {
   const location = useLocation();
   const { activeUser } = useAuth();
 
-  const [laporan, setLaporan] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const detailPath = `/api/laporan/${id}`;
+  const [laporan, setLaporan] = useState(() => getCached(detailPath));
+  const [loading, setLoading] = useState(() => !getCached(detailPath));
   const [error, setError] = useState(null);
   const [deleting, setDeleting] = useState(false);
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
@@ -104,7 +105,13 @@ export default function LaporanDetailPage() {
 
   useEffect(() => {
     if (!activeUser) return;
-    setLoading(true);
+    const cached = getCached(detailPath);
+    if (cached) {
+      setLaporan(cached);
+      setLoading(false);
+    } else {
+      setLoading(true);
+    }
     loadLaporan();
   }, [id, activeUser?.id]);
 
