@@ -1,6 +1,17 @@
 import prisma from '../lib/prisma.js';
 import { AppError } from './errorHandler.js';
 
+const USER_CACHE_TTL_MS = 15_000;
+const userCache = new Map();
+
+export function clearUserCache(userId) {
+  if (userId) {
+    userCache.delete(userId);
+  } else {
+    userCache.clear();
+  }
+}
+
 /**
  * Membaca header X-User-Id dan X-Role dari frontend Role Switcher,
  * lalu memverifikasi kecocokannya dengan data User di database.
@@ -19,13 +30,20 @@ export async function requireUser(req, _res, next) {
       return next(new AppError(400, 'Header X-User-Id tidak valid'));
     }
 
-    const user = await prisma.user.findUnique({
-      where: { id: userId },
-      include: { teknisi: true },
-    });
-
-    if (!user) {
-      return next(new AppError(401, 'Pengguna tidak ditemukan'));
+    const now = Date.now();
+    const cached = userCache.get(userId);
+    let user;
+    if (cached && cached.expiresAt > now) {
+      user = cached.user;
+    } else {
+      user = await prisma.user.findUnique({
+        where: { id: userId },
+        include: { teknisi: true },
+      });
+      if (!user) {
+        return next(new AppError(401, 'Pengguna tidak ditemukan'));
+      }
+      userCache.set(userId, { user, expiresAt: now + USER_CACHE_TTL_MS });
     }
 
     if (headerRole && headerRole !== user.role) {

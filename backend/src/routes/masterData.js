@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import prisma from '../lib/prisma.js';
-import { requireRole, requireUser } from '../middlewares/auth.js';
+import { clearUserCache, requireRole, requireUser } from '../middlewares/auth.js';
 import { AppError } from '../middlewares/errorHandler.js';
 
 const router = Router();
@@ -188,6 +188,7 @@ router.post('/teknisi', adminOnly, async (req, res, next) => {
       data: { ...data, user_id, batas_tugas_aktif },
       include: { user: { select: { id: true, nama: true, email: true, role: true } } },
     });
+    clearUserCache(user_id);
     res.status(201).json({ ...created, tugas_aktif: 0 });
   } catch (err) {
     next(err);
@@ -211,6 +212,7 @@ router.put('/teknisi/:id', adminOnly, async (req, res, next) => {
       data: { ...data, batas_tugas_aktif },
       include: { user: { select: { id: true, nama: true, email: true, role: true } } },
     });
+    clearUserCache(updated.user_id);
     res.json(updated);
   } catch (err) {
     next(err);
@@ -220,7 +222,8 @@ router.put('/teknisi/:id', adminOnly, async (req, res, next) => {
 router.delete('/teknisi/:id', adminOnly, async (req, res, next) => {
   try {
     const id = parseId(req.params.id);
-    await prisma.teknisi.delete({ where: { id } });
+    const deleted = await prisma.teknisi.delete({ where: { id } });
+    clearUserCache(deleted.user_id);
     res.json({ message: 'Teknisi berhasil dihapus' });
   } catch (err) {
     next(err);
