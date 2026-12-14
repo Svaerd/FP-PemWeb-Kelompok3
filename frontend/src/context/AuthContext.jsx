@@ -1,7 +1,16 @@
 import { createContext, useContext, useEffect, useState } from 'react';
-import { apiFetch, getStoredUser, setStoredUser } from '../lib/api.js';
+import { apiFetch, getCached, getStoredUser, setStoredUser } from '../lib/api.js';
 
 const AuthContext = createContext(null);
+
+const PREFETCH_PATHS = [
+  '/api/dashboard/ringkasan',
+  '/api/laporan?',
+  '/api/kategori',
+  '/api/lokasi',
+  '/api/teknisi',
+  '/api/suku-cadang',
+];
 
 export function AuthProvider({ children }) {
   const [users, setUsers] = useState([]);
@@ -34,6 +43,16 @@ export function AuthProvider({ children }) {
       cancelled = true;
     };
   }, []);
+
+  useEffect(() => {
+    if (!activeUser?.id) return;
+    const timer = setTimeout(() => {
+      const pending = PREFETCH_PATHS.filter((path) => !getCached(path));
+      if (pending.length === 0) return;
+      Promise.allSettled(pending.map((path) => apiFetch(path)));
+    }, 300);
+    return () => clearTimeout(timer);
+  }, [activeUser?.id]);
 
   function setActiveUser(user) {
     setActiveUserState(user);
